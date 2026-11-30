@@ -180,16 +180,21 @@ function showLogin(msg){
   $('loginBtn').disabled = false; $('loginBtn').textContent = 'Masuk';
 }
 async function masuk(pwd, fromSession){
-  $('loginBtn').disabled = true; $('loginBtn').textContent = 'Memeriksa…'; $('loginMsg').textContent = '';
+  // Sesi yang masih berlaku (mis. kembali dari halaman admin): tampilkan menu LANGSUNG dari peran yang tersimpan,
+  // lalu periksa ulang ke server di latar belakang. Menu tidak lagi menunggu server yang kadang lambat.
+  const cepat = !!(fromSession && Admin.role().peran);
   const lama = Admin.token();
   Admin.setToken(pwd);
+  if(cepat){ if(!nextPage()) showTiles(); }
+  else { $('loginBtn').disabled = true; $('loginBtn').textContent = 'Memeriksa…'; $('loginMsg').textContent = ''; }
   try {
     const cek = await Admin.get({ action:'cek' }, { stay:true });
     Admin.simpanPeran(cek);
     const n = nextPage();
     if(n){ location.replace(n); return; }
-    showTiles();
+    showTiles();   // perbarui sesuai peran/izin terbaru dari server
   } catch(e){
+    if(cepat && !e.auth) return;   // server lambat/gagal sesaat: menu tetap tampil, halaman admin tetap memeriksa token sendiri
     if(e.auth || !fromSession) Admin.clear(); else Admin.setToken(lama);
     showLogin(fromSession && e.auth ? '' : e.message);
   }
