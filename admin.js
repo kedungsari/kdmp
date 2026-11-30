@@ -163,7 +163,16 @@
   function get(params, opt) {
     var p = new URLSearchParams(params || {});
     p.set('token', token());
-    return fetch(API_URL + '?' + p.toString()).then(parse).then(function (d) { return handle(d, opt); });
+    // Permintaan baca diberi batas waktu agar layar tidak menggantung selamanya bila server lambat (aman diulang)
+    var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var t = ctl ? setTimeout(function () { ctl.abort(); }, 40000) : null;
+    return fetch(API_URL + '?' + p.toString(), ctl ? { signal: ctl.signal } : undefined)
+      .then(parse)
+      .then(function (d) { if (t) clearTimeout(t); return handle(d, opt); }, function (e) {
+        if (t) clearTimeout(t);
+        if (e && e.name === 'AbortError') throw new Error('Server terlalu lama menjawab. Periksa koneksi internet lalu coba lagi.');
+        throw e;
+      });
   }
   function post(body, opt) {
     var b = Object.assign({}, body || {}, { token: token() });
