@@ -246,6 +246,12 @@ footer a.adm:hover,footer a.adm:focus-visible{color:rgba(255,255,255,.7)}
 .overlay.top{z-index:1700}
 
 /* ===== Lightbox ===== */
+.mi .mp img{cursor:zoom-in}
+.gz{position:fixed;inset:0;background:rgba(20,8,10,.95);z-index:1850;display:none;align-items:center;justify-content:center;touch-action:none;overflow:hidden}
+.gz.open{display:flex}
+.gz img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center;pointer-events:none;user-select:none}
+.gz b{position:absolute;top:14px;right:16px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:1.5rem;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.gz span{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:#fff;font-size:.9rem;padding:0 60px}
 .lightbox{position:fixed;inset:0;background:rgba(25,10,12,.9);display:flex;align-items:center;justify-content:center;z-index:1800;opacity:0;pointer-events:none;transition:opacity .3s;padding:20px}
 .lightbox.open{opacity:1;pointer-events:auto}
 .lightbox img{max-width:min(900px,94vw);max-height:90vh;border-radius:var(--r-md)}
@@ -387,12 +393,13 @@ footer{padding-bottom:3rem}
     <p class="minfo" id="mInfo"></p>
     <div class="tabs" id="tabs"></div>
     <div class="menu" id="menu"></div>
+    <div class="gz" id="gz" role="dialog" aria-label="Foto menu"><b id="gzX" aria-label="Tutup">×</b><img id="gzI" alt=""><span id="gzC"></span></div>
     <div class="sumbar" id="sumbar" hidden><button id="sumBtn" type="button"><span id="sumTxt">0 menu</span><span id="sumVal">Rp 0</span></button></div>
   </section>
 </main>
 
 <footer>
-  <div class="wrap">&copy; <span id="year"></span> KDKMP Kalurahan Kedungsari<br><small style="opacity:.7">Harga menu ditetapkan warung. Ongkos kirim mengikuti warung. Pembayaran tunai saat pesanan diterima.</small></div>
+  <div class="wrap">&copy; <span id="year"></span> KDKMP Kalurahan Kedungsari<br><small style="opacity:.7">Harga menu ditetapkan warung. Pembayaran tunai saat pesanan diterima.</small></div>
 </footer>
 
 <div class="overlay" id="cartOverlay"></div>
@@ -401,8 +408,7 @@ footer{padding-bottom:3rem}
   <div class="d-items" id="dItems"></div>
   <div class="d-foot">
     <div class="notice cart" id="dNotice" role="status" hidden></div>
-    <div class="tot-row"><span>Subtotal makanan</span><span id="dSub">Rp 0</span></div>
-    <div class="tot-row"><span>Ongkos kirim</span><span id="dOng">Rp 0</span></div>
+    <div class="tot-row" style="display:none"><span>Subtotal makanan</span><span id="dSub">Rp 0</span></div>
     <div class="total"><span>Total bayar (tunai)</span><span id="dTotal">Rp 0</span></div>
     <button class="btn" id="checkoutBtn">💬 Pesan via WhatsApp</button>
     <button class="btn ghost" id="clearBtn" type="button" style="margin-top:.6rem">🗑️ Kosongkan Keranjang</button>
@@ -494,7 +500,7 @@ function renderWarung(){
       <div class="wf">🍲${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
       <div class="wb"><h3>${esc(m.nama)}</h3>
         ${m.desc ? `<p>${esc(m.desc)}</p>` : ''}${m.alamat ? `<p>📍 ${esc(m.alamat)}</p>` : ''}
-        <div class="wmeta"><span class="pill ${buka ? 'buka' : 'tutup'}">${buka ? '● Buka' : '● Tutup'}</span><span class="pill">🕒 ${esc(jadwal(m))}</span><span class="pill">🛵 Ongkir ${m.ongkir > 0 ? rp(m.ongkir) : 'gratis'}</span><span class="pill">${n} menu</span></div>
+        <div class="wmeta"><span class="pill ${buka ? 'buka' : 'tutup'}">${buka ? '● Buka' : '● Tutup'}</span><span class="pill">🕒 ${esc(jadwal(m))}</span><span class="pill">${n} menu</span></div>
       </div></button>`;
   }).join('');
 }
@@ -520,7 +526,7 @@ function refreshStatus(){
 function renderMenu(){
   const m = warung(aktif); if(!m) return;
   $('mNama').textContent = m.nama;
-  $('mInfo').textContent = [m.desc, m.alamat ? '📍 ' + m.alamat : '', jadwal(m), 'Ongkir ' + (m.ongkir > 0 ? rp(m.ongkir) : 'gratis')].filter(Boolean).join(' · ');
+  $('mInfo').textContent = [m.desc, m.alamat ? '📍 ' + m.alamat : '', jadwal(m)].filter(Boolean).join(' · ');
   const all = menuDari(aktif);
   const cats = [...new Set(all.map(p => p.cat))];
   if(cats.length < 2){ activeCat = 'semua'; $('tabs').innerHTML = ''; }
@@ -583,7 +589,7 @@ function renderCart(){
     }).join('');
   }
   const ong = (ids.length && m) ? m.ongkir : 0, tutup = !!m && !bukaSekarang(m);
-  $('dSub').textContent = rp(sub); $('dOng').textContent = ong > 0 ? rp(ong) : (ids.length ? 'Gratis' : 'Rp 0'); $('dTotal').textContent = rp(sub + ong);
+  $('dSub').textContent = rp(sub); $('dTotal').textContent = rp(sub + ong);
   $('dNotice').hidden = !(ids.length && tutup);
   if(ids.length && tutup) $('dNotice').innerHTML = `<span class="ico" aria-hidden="true">🕒</span><p>${esc(m.nama)} sedang tutup (${esc(jadwal(m))}). Pesanan bisa dikirim saat warung buka.</p>`;
   $('checkoutBtn').disabled = !ids.length || !AGENT || tutup;
@@ -591,6 +597,38 @@ function renderCart(){
   $('clearBtn').style.display = ids.length ? 'flex' : 'none';
   renderSum();
 }
+
+/* ===== Zoom foto menu: ketuk foto = besar; ketuk dua kali / roda mouse / cubit = perbesar; geser = geser foto ===== */
+(function(){
+  const g = $('gz'), im = $('gzI'); let s = 1, tx = 0, ty = 0, open = false, pts = new Map(), d0 = 0, s0 = 1, last = 0, sx = 0, sy = 0, moved = false;
+  const ap = () => { im.style.transform = `translate(${tx}px,${ty}px) scale(${s})`; };
+  const zoom = n => { s = Math.min(5, Math.max(1, n)); if(s === 1){ tx = ty = 0; } ap(); };
+  function tutup(){ if(!open) return; open = false; g.classList.remove('open'); zoom(1); if(history.state && history.state.kdmpZ) history.back(); }
+  $('menu').addEventListener('click', e => {
+    const img = e.target.closest('.mp img'); if(!img) return;
+    const art = img.closest('.mi'), p = DATA.produk.find(x => x.id === art.dataset.pid);
+    im.src = img.getAttribute('src'); $('gzC').textContent = p ? p.name : ''; zoom(1);
+    g.classList.add('open'); open = true; try { history.pushState({ kdmpZ: 1 }, ''); } catch(_){}
+  });
+  window.addEventListener('popstate', () => { if(open){ open = false; g.classList.remove('open'); zoom(1); } });
+  document.addEventListener('keydown', e => { if(!open) return; if(e.key === 'Escape') tutup(); if(e.key === '+') zoom(s + .5); if(e.key === '-') zoom(s - .5); });
+  $('gzX').addEventListener('click', e => { e.stopPropagation(); tutup(); });
+  g.addEventListener('wheel', e => { e.preventDefault(); zoom(s * (e.deltaY < 0 ? 1.2 : 1 / 1.2)); }, { passive: false });
+  g.addEventListener('pointerdown', e => { pts.set(e.pointerId, [e.clientX, e.clientY]); sx = e.clientX; sy = e.clientY; moved = false; if(pts.size === 2){ const [a, b] = [...pts.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); s0 = s; } });
+  g.addEventListener('pointermove', e => {
+    if(!pts.has(e.pointerId)) return; const o = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if(Math.abs(e.clientX - sx) + Math.abs(e.clientY - sy) > 8) moved = true;
+    if(pts.size === 2){ const [a, b] = [...pts.values()]; zoom(s0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / (d0 || 1)); }
+    else if(s > 1){ tx += e.clientX - o[0]; ty += e.clientY - o[1]; ap(); }
+  });
+  g.addEventListener('pointerup', e => {
+    pts.delete(e.pointerId); if(moved || pts.size) return;
+    const t = Date.now();
+    if(t - last < 300){ zoom(s > 1 ? 1 : 2.5); last = 0; }
+    else { last = t; setTimeout(() => { if(last === t && open && s === 1 && e.target === g) tutup(); }, 320); }
+  });
+  g.addEventListener('pointercancel', e => pts.delete(e.pointerId));
+})();
 function askConfirm(judul, teks, ya){
   return new Promise(resolve => {
     $('confirmTitle').textContent = judul; $('confirmText').textContent = teks; $('cOk').textContent = ya;
@@ -726,7 +764,7 @@ $('checkoutBtn').addEventListener('click', async () => {
   const sub = items2.reduce((s, it) => s + priceOf(it.p) * it.qty, 0), ong = m2.ongkir, total = sub + ong;
   let msg = `Halo ${AGENT.nama}, saya ingin memesan dari *${m2.nama}* (Kuliner Kedungsari):\n`;
   items2.forEach((it, i) => { msg += `${i + 1}. ${it.p.name} x${it.qty} (${rp(priceOf(it.p) * it.qty)})\n`; });
-  msg += `\nSubtotal: ${rp(sub)}\nOngkos kirim: ${ong > 0 ? rp(ong) : 'gratis'}\n*Total bayar tunai: ${rp(total)}*\n\nNama: ${buyer.nama}${buyer.hp ? '\nHP: ' + buyer.hp : ''}\nAlamat: ${buyer.alamat}${buyer.catatan ? '\nCatatan: ' + buyer.catatan : ''}\n\nPembayaran tunai saat pesanan diterima. Mohon konfirmasi ketersediaan menu. Terima kasih 🙏`;
+  msg += `\n*Total bayar tunai: ${rp(total)}*\n\nNama: ${buyer.nama}${buyer.hp ? '\nHP: ' + buyer.hp : ''}\nAlamat: ${buyer.alamat}${buyer.catatan ? '\nCatatan: ' + buyer.catatan : ''}\n\nPembayaran tunai saat pesanan diterima. Mohon konfirmasi ketersediaan menu. Terima kasih 🙏`;
   logOrder(items2, buyer, m2);
   const w = window.open(waLink(msg), '_blank', 'noopener');
   if(!w) location.href = waLink(msg);
