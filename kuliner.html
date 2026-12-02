@@ -725,11 +725,28 @@ async function kirimAntrian(){
   if(bacaAntrian().length) setTimeout(kirimAntrian, 15000);
 }
 window.addEventListener('online', kirimAntrian);
-function logOrder(items, buyer, m){
+const NO_KUNCI = 'kdmp_pesananku_v1', NO_HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function idPesananBaru(){   // KD-yymmdd-XXXXX (tanggal WIB); server memakainya bila belum terpakai
+  const w = new Date(Date.now() + 7 * 3600000).toISOString(), a = new Uint8Array(5);
+  try { crypto.getRandomValues(a); } catch(e){ for(let i = 0; i < 5; i++) a[i] = Math.floor(Math.random() * 256); }
+  return 'KD-' + w.slice(2, 4) + w.slice(5, 7) + w.slice(8, 10) + '-' + Array.from(a, n => NO_HURUF[n % NO_HURUF.length]).join('');
+}
+function hitungEstimasi(menit){ const b = 1800000; return new Date(Math.ceil((Date.now() + Math.max(10, Number(menit) || 45) * 60000) / b) * b); }
+function teksEstimasi(t){
+  t = new Date(t); if(isNaN(t)) return '';
+  const z = { timeZone:'Asia/Jakarta' };
+  const tgl = t.toLocaleDateString('id-ID', Object.assign({ weekday:'long', day:'numeric', month:'long', year:'numeric' }, z));
+  const jam = x => new Date(x).toLocaleTimeString('id-ID', Object.assign({ hour:'2-digit', minute:'2-digit', hourCycle:'h23' }, z)).replace(':', '.');
+  return tgl + ', sekitar ' + jam(t.getTime() - 1800000) + '–' + jam(t.getTime() + 1800000) + ' WIB';
+}
+function simpanPesananku(id, hp){
+  try { const l = JSON.parse(localStorage.getItem(NO_KUNCI) || '[]').filter(x => x.id !== id); l.unshift({ id, hp: String(hp || '').replace(/\D/g, '').slice(-4), t: Date.now() }); localStorage.setItem(NO_KUNCI, JSON.stringify(l.slice(0, 6))); } catch(e){}
+}
+function logOrder(items, buyer, m, idPes){
   if(!API_URL || API_URL.indexOf('PASTE_URL') !== -1) return;
   const alamat = buyer.alamat + (buyer.catatan ? ' | Catatan: ' + buyer.catatan : '');
   const payload = {
-    kunci: kunciBaru(), mitra: m.kode,
+    kunci: kunciBaru(), idUsulan: idPes, mitra: m.kode,
     agenKode: AGENT.kode, agenNama: AGENT.nama,
     buyerNama: buyer.nama, buyerHp: buyer.hp, buyerAlamat: alamat.slice(0, 300),
     items: items.map(it => ({ name: it.p.name, qty: it.qty, unit: it.p.unit, price: priceOf(it.p), subtotal: priceOf(it.p) * it.qty }))
@@ -762,14 +779,21 @@ $('checkoutBtn').addEventListener('click', async () => {
   const items2 = Object.keys(cart.items).map(id => ({ p: DATA.produk.find(x => x.id === id), qty: cart.items[id] })).filter(it => it.p);
   if(!items2.length || items2.length < items.length){ toast('Ada menu yang baru habis. Periksa lagi pesanan Anda.'); return; }
   const sub = items2.reduce((s, it) => s + priceOf(it.p) * it.qty, 0), ong = m2.ongkir, total = sub + ong;
-  let msg = `Halo ${AGENT.nama}, saya ingin memesan dari *${m2.nama}* (Kuliner Kedungsari):\n`;
+  const idPes = idPesananBaru();
+  const estTeks = teksEstimasi(hitungEstimasi(m2.estimasi));
+  let msg = `Halo ${AGENT.nama}, saya ingin memesan dari *${m2.nama}* (Kuliner Kedungsari)\nNo. Pesanan: *${idPes}*\nPerkiraan sampai: ${estTeks}\n`;
   items2.forEach((it, i) => { msg += `${i + 1}. ${it.p.name} x${it.qty} (${rp(priceOf(it.p) * it.qty)})\n`; });
   msg += `\n*Total bayar tunai: ${rp(total)}*\n\nNama: ${buyer.nama}${buyer.hp ? '\nHP: ' + buyer.hp : ''}\nAlamat: ${buyer.alamat}${buyer.catatan ? '\nCatatan: ' + buyer.catatan : ''}\n\nPembayaran tunai saat pesanan diterima. Mohon konfirmasi ketersediaan menu. Terima kasih 🙏`;
-  logOrder(items2, buyer, m2);
+  logOrder(items2, buyer, m2, idPes);
+  simpanPesananku(idPes, buyer.hp);
   const w = window.open(waLink(msg), '_blank', 'noopener');
   if(!w) location.href = waLink(msg);
   cart = { mitra:'', items:{} }; saveCart(); closeCart();
-  toast('Pesanan terkirim, keranjang dikosongkan 🍽️');
+  $('cCancel').textContent = 'Tutup';
+  askConfirm('Pesanan terkirim ✔', 'No. pesanan Anda: ' + idPes + '. Perkiraan sampai: ' + estTeks + '. Simpan nomor ini untuk melacak status pesanan.', 'Lacak pesanan').then(y => {
+    $('cCancel').textContent = 'Batal';
+    if(y) location.href = 'index.html?agen=' + encodeURIComponent(AGENT.kode) + '&lacak=' + encodeURIComponent(idPes) + '#lacak';
+  });
 });
 
 /* ===== Toast, interaksi ===== */
