@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Aktivasi Sistem — KDMP Kedungsari</title>
+<style>
+:root{
+  --h:#c0392b;--ht:#922b21;--hm:#fdf2f0;
+  --r:#dc2626;--bg:#faf5f5;--hijau:#16a34a;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  font-family:'Segoe UI',system-ui,sans-serif;
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  background:linear-gradient(160deg,var(--ht) 0%,#c0392b 55%,#e74c3c 100%);
+  padding:20px;
+}
+.card{
+  background:#fff;border-radius:22px;padding:28px 22px;
+  width:100%;max-width:420px;
+  box-shadow:0 12px 40px rgba(0,0,0,.22);
+  animation:up .4s ease both;
+}
+
+/* ── Header Branding ── */
+.brand{text-align:center;margin-bottom:18px;}
+.brand-logo{
+  width:72px;height:72px;object-fit:contain;
+  border-radius:14px;background:rgba(146,43,33,.08);
+  border:2px solid rgba(146,43,33,.15);
+  padding:6px;margin:0 auto 10px;display:block;
+}
+.brand-logo-fallback{
+  width:72px;height:72px;
+  background:var(--hm);border:2px solid rgba(146,43,33,.2);
+  border-radius:14px;display:inline-flex;align-items:center;
+  justify-content:center;font-size:34px;margin-bottom:10px;
+}
+.brand-title{font-size:14px;font-weight:900;color:var(--ht);}
+.brand-sub{font-size:11px;color:#9ca3af;margin-top:2px;}
+
+/* ── Step Progress ── */
+.progress{display:flex;align-items:center;margin-bottom:24px;}
+.step{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;}
+.step-circle{
+  width:32px;height:32px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;
+  border:2px solid #e5e7eb;background:#f9fafb;color:#9ca3af;
+  transition:all .3s;
+}
+.step-circle.active{background:var(--h);border-color:var(--h);color:#fff;}
+.step-circle.done{background:var(--hijau);border-color:var(--hijau);color:#fff;}
+.step-label{font-size:10px;font-weight:700;color:#9ca3af;text-align:center;transition:color .3s;}
+.step-label.active{color:var(--h);}
+.step-label.done{color:var(--hijau);}
+.step-line{height:2px;flex:1;background:#e5e7eb;margin-bottom:14px;transition:background .3s;}
+.step-line.done{background:var(--hijau);}
+
+/* ── Panel ── */
+.panel{display:none;}.panel.show{display:block;animation:fadeIn .3s ease;}
+.panel-ico{font-size:44px;text-align:center;margin-bottom:12px;}
+.panel-title{font-size:17px;font-weight:800;color:var(--ht);text-align:center;margin-bottom:6px;}
+.panel-sub{font-size:12px;color:#6b7280;text-align:center;margin-bottom:20px;line-height:1.6;}
+
+/* ── Kode Seri Box ── */
+.seri-box{
+  background:var(--bg);border:2px dashed #f5b7b1;
+  border-radius:14px;padding:18px;text-align:center;margin-bottom:16px;
+}
+.seri-lbl{font-size:10px;font-weight:800;color:#9ca3af;text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;}
+.seri-val{
+  font-size:28px;font-weight:900;color:var(--ht);
+  letter-spacing:.18em;font-family:'Courier New',monospace;
+}
+.seri-val.loading{color:#d1d5db;font-size:16px;letter-spacing:0;}
+.seri-copy{
+  margin-top:10px;background:none;border:1.5px solid var(--h);
+  color:var(--h);border-radius:8px;padding:6px 16px;
+  font-size:12px;font-weight:700;cursor:pointer;transition:background .15s,color .15s;
+}
+.seri-copy:hover{background:var(--h);color:#fff;}
+
+/* ── Info Box ── */
+.info-box{
+  background:#fffbeb;border:1.5px solid #fde68a;
+  border-radius:11px;padding:12px 14px;
+  font-size:12px;color:#92400e;margin-bottom:18px;line-height:1.7;
+}
+.info-box ol{padding-left:16px;margin-top:4px;}
+.info-box ol li{margin-top:4px;}
+
+/* ── Buttons ── */
+.btn-wa{
+  width:100%;padding:12px;background:#25d366;color:#fff;
+  border:none;border-radius:12px;font-size:13px;font-weight:800;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:8px;margin-bottom:10px;transition:opacity .2s;
+}
+.btn-wa:hover{opacity:.9;}
+.btn-next{
+  width:100%;padding:13px;
+  background:linear-gradient(135deg,var(--ht),#c0392b);
+  color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:800;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:8px;box-shadow:0 4px 14px rgba(146,43,33,.3);transition:opacity .2s;
+}
+.btn-next:hover{opacity:.9;}
+.btn-next:disabled{opacity:.5;cursor:not-allowed;}
+.btn-back{
+  width:100%;padding:11px;background:#f3f4f6;color:#374151;
+  border:none;border-radius:12px;font-size:13px;font-weight:700;
+  cursor:pointer;margin-top:8px;transition:background .15s;
+}
+.btn-back:hover{background:#e5e7eb;}
+
+/* ── Form Input ── */
+label{
+  font-size:11px;font-weight:700;color:#6b7280;
+  text-transform:uppercase;letter-spacing:.06em;
+  display:block;margin-bottom:6px;
+}
+.iw{position:relative;margin-bottom:4px;}
+.iw span{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:16px;pointer-events:none;}
+input[type=text]{
+  width:100%;padding:13px 14px 13px 40px;
+  border:1.8px solid #e5e7eb;border-radius:12px;
+  font-size:16px;background:var(--bg);-webkit-appearance:none;
+  color:#111;letter-spacing:.12em;text-transform:uppercase;
+  font-family:'Courier New',monospace;font-weight:700;
+}
+input:focus{outline:none;border-color:var(--h);box-shadow:0 0 0 3px rgba(192,57,43,.12);background:#fff;}
+
+/* ── Alert ── */
+.al{
+  border-radius:10px;padding:10px 13px;font-size:13px;
+  margin-bottom:14px;display:none;align-items:center;
+  gap:8px;font-weight:500;line-height:1.4;
+}
+.al.err{background:#fef2f2;color:var(--r);border:1.5px solid #fca5a5;display:flex;}
+.al.ok {background:var(--hm);color:var(--h);border:1.5px solid #f5b7b1;display:flex;}
+
+/* ── Success Panel ── */
+.success-panel{text-align:center;}
+.success-ico{font-size:56px;margin-bottom:12px;}
+.success-title{font-size:20px;font-weight:800;color:var(--hijau);margin-bottom:8px;}
+.success-msg{font-size:13px;color:#6b7280;line-height:1.6;margin-bottom:20px;}
+.btn-login{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,var(--ht),#c0392b);
+  color:#fff;border:none;border-radius:13px;
+  font-size:15px;font-weight:800;cursor:pointer;
+  box-shadow:0 4px 16px rgba(146,43,33,.3);
+}
+
+/* ── Spinner ── */
+.spin{
+  width:18px;height:18px;
+  border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;
+  border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;
+}
+
+@keyframes up    {from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none}}
+@keyframes spin  {to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<script src="admin.js"></script>
+<div class="card">
+
+  <!-- Branding KDMP -->
+  <div class="brand">
+    <img class="brand-logo" src="Logo.jpg" alt="KDMP"
+         onerror="this.style.display='none';document.getElementById('logoFb').style.display='inline-flex';">
+    <span class="brand-logo-fallback" id="logoFb" style="display:none;">🏠</span>
+    <div class="brand-title">KOPERASI DESA MERAH PUTIH</div>
+    <div class="brand-sub">KDMP Kedungsari — Aktivasi Sistem</div>
+  </div>
+
+  <!-- Step Progress -->
+  <div class="progress">
+    <div class="step">
+      <div class="step-circle active" id="sc1">1</div>
+      <div class="step-label active" id="sl1">Kode Seri</div>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step">
+      <div class="step-circle" id="sc2">2</div>
+      <div class="step-label" id="sl2">Aktivasi</div>
+    </div>
+    <div class="step-line" id="line2"></div>
+    <div class="step">
+      <div class="step-circle" id="sc3">✓</div>
+      <div class="step-label" id="sl3">Selesai</div>
+    </div>
+  </div>
+
+  <!-- Panel 1: Kode Seri -->
+  <div class="panel show" id="panel1">
+    <div class="panel-ico">🔑</div>
+    <div class="panel-title">Langkah 1 — Kode Seri</div>
+    <div class="panel-sub">
+      Kode Seri ini unik untuk file Spreadsheet Anda.<br>
+      Kirimkan ke Developer untuk mendapatkan Kode Aktivasi.
+    </div>
+    <div class="seri-box">
+      <div class="seri-lbl">Kode Seri Anda</div>
+      <div class="seri-val loading" id="kodeSeriVal">Memuat...</div>
+      <button class="seri-copy" onclick="salinKodeSeri()">📋 Salin Kode</button>
+    </div>
+    <div class="info-box">
+      <strong>📋 Langkah selanjutnya:</strong>
+      <ol>
+        <li>Salin Kode Seri di atas</li>
+        <li>Kirim ke Developer via WhatsApp</li>
+        <li>Developer kirimkan <b>Kode Aktivasi</b></li>
+        <li>Klik <b>Lanjut</b> dan masukkan Kode Aktivasi</li>
+      </ol>
+    </div>
+    <button class="btn-wa" onclick="kirimWA()"><span>📱</span> Kirim via WhatsApp</button>
+    <button class="btn-next" onclick="goStep2()">Lanjut → Masukkan Kode Aktivasi</button>
+  </div>
+
+  <!-- Panel 2: Kode Aktivasi -->
+  <div class="panel" id="panel2">
+    <div class="panel-ico">🔐</div>
+    <div class="panel-title">Langkah 2 — Kode Aktivasi</div>
+    <div class="panel-sub">Masukkan Kode Aktivasi yang dikirimkan oleh Developer.</div>
+    <div id="al2" class="al"></div>
+    <label>Kode Aktivasi</label>
+    <div class="iw" style="margin-bottom:16px;">
+      <span>🗝️</span>
+      <input type="text" id="inputAktivasi" placeholder="XXXX XXXX"
+             maxlength="9" oninput="formatKodeInput(this)" autocomplete="off">
+    </div>
+    <button class="btn-next" id="btnAktivasi" onclick="doAktivasi()">
+      ✅ Verifikasi &amp; Aktifkan
+    </button>
+    <button class="btn-back" onclick="goStep1()">← Kembali</button>
+  </div>
+
+  <!-- Panel 3: Selesai -->
+  <div class="panel" id="panel3">
+    <div class="success-panel">
+      <div class="success-ico">🎉</div>
+      <div class="success-title">Aktivasi Berhasil!</div>
+      <div class="success-msg">
+        Sistem Koperasi Desa Merah Putih<br>
+        telah aktif dan siap digunakan.<br>
+        Anda akan diarahkan ke halaman masuk pengelola.
+      </div>
+      <button class="btn-login" onclick="goLogin()">Masuk ke Sistem →</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var _kodeSeri = '';
+var WA_NUMBER = '628129683690';                 // ← Nomor WhatsApp Developer
+var API_URL   = Admin.API_URL;                  // sama dengan admin.js (satu tempat mengubah)
+
+function apiGet(q){ return fetch(API_URL + '?' + q + '&t=' + Date.now()).then(function(r){ return r.json(); }); }
+function apiPost(b){
+  return fetch(API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(b) })
+    .then(function(r){ return r.json(); });
+}
+
+// Saat dibuka: jika sudah aktif langsung ke toko; jika belum, tampilkan Kode Seri
+apiGet('action=seri').then(function(r){
+  if (r && r.aktif) { goLogin(); return; }
+  if (!r || !r.ok || !r.kodeSeri) { document.getElementById('kodeSeriVal').textContent = 'Gagal memuat'; return; }
+  _kodeSeri = r.kodeSeri;
+  var el = document.getElementById('kodeSeriVal');
+  el.textContent = _kodeSeri.substring(0,4) + '-' + _kodeSeri.substring(4,8);
+  el.className = 'seri-val';
+}).catch(function(e){
+  document.getElementById('kodeSeriVal').textContent = 'Error: ' + e.message;
+});
+
+function salinKodeSeri() {
+  if (!_kodeSeri) return;
+  try { navigator.clipboard.writeText(_kodeSeri); }
+  catch(e) {
+    var el = document.createElement('textarea');
+    el.value = _kodeSeri;
+    document.body.appendChild(el); el.select();
+    document.execCommand('copy'); document.body.removeChild(el);
+  }
+  var btn = document.querySelector('.seri-copy');
+  btn.textContent = '✅ Tersalin!';
+  setTimeout(function(){ btn.innerHTML = '📋 Salin Kode'; }, 2000);
+}
+
+function kirimWA() {
+  if (!_kodeSeri) { alert('Kode Seri belum dimuat.'); return; }
+  var fmt  = _kodeSeri.substring(0,4) + '-' + _kodeSeri.substring(4,8);
+  var pesan =
+    'Halo, saya ingin aktivasi Sistem Koperasi Desa Merah Putih KDMP Kedungsari.\n\n' +
+    '📋 *Kode Seri:* ' + _kodeSeri + '\n' +
+    '(Format: ' + fmt + ')\n\n' +
+    'Mohon dikirimkan Kode Aktivasinya. Terima kasih.';
+  window.open('https://api.whatsapp.com/send?phone=' + WA_NUMBER + '&text=' + encodeURIComponent(pesan), '_blank');
+}
+
+function goStep2() {
+  if (!_kodeSeri) { alert('Kode Seri belum siap.'); return; }
+  _setPanel(1, 2);
+  document.getElementById('inputAktivasi').focus();
+}
+function goStep1() {
+  _setPanel(2, 1);
+  document.getElementById('al2').className = 'al';
+}
+function _setPanel(from, to) {
+  document.getElementById('panel' + from).classList.remove('show');
+  document.getElementById('panel' + to).classList.add('show');
+  if (from === 1 && to === 2) {
+    _stepDone(1); _stepActive(2);
+  } else if (from === 2 && to === 1) {
+    _stepActive(1);
+    document.getElementById('sc2').className = 'step-circle';
+    document.getElementById('sl2').className = 'step-label';
+    document.getElementById('line1').className = 'step-line';
+  }
+}
+function _stepDone(n) {
+  document.getElementById('sc' + n).className = 'step-circle done';
+  document.getElementById('sl' + n).className = 'step-label done';
+  if (n < 3) document.getElementById('line' + n).className = 'step-line done';
+}
+function _stepActive(n) {
+  document.getElementById('sc' + n).className = 'step-circle active';
+  document.getElementById('sl' + n).className = 'step-label active';
+}
+function formatKodeInput(el) {
+  var raw = el.value.replace(/[^A-Za-z0-9]/g,'').toUpperCase().substring(0,8);
+  el.value = raw.length > 4 ? raw.substring(0,4) + ' ' + raw.substring(4) : raw;
+}
+
+function doAktivasi() {
+  var raw = document.getElementById('inputAktivasi').value.replace(/\s/g,'').toUpperCase();
+  var al  = document.getElementById('al2');
+  al.className = 'al';
+  if (raw.length !== 8) {
+    al.textContent = '⚠️ Kode Aktivasi harus 8 karakter.';
+    al.className   = 'al err';
+    return;
+  }
+  var btn = document.getElementById('btnAktivasi');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> Memverifikasi...';
+  apiPost({ action:'aktivasi', kode: raw }).then(function(r){
+    btn.disabled = false;
+    btn.innerHTML = '✅ Verifikasi & Aktifkan';
+    if (!r || !r.ok) {
+      al.textContent = '⚠️ ' + ((r && r.error) || 'Aktivasi gagal.');
+      al.className   = 'al err';
+      return;
+    }
+    document.getElementById('panel2').classList.remove('show');
+    document.getElementById('panel3').classList.add('show');
+    _stepDone(2); _stepDone(3);
+    setTimeout(goLogin, 3000);
+  }).catch(function(e){
+    btn.disabled  = false;
+    btn.innerHTML = '✅ Verifikasi & Aktifkan';
+    al.textContent = '⚠️ Error: ' + e.message;
+    al.className   = 'al err';
+  });
+}
+
+function goLogin() { location.href = 'dashboard.html'; }   // halaman masuk pengelola
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && document.getElementById('panel2').classList.contains('show'))
+    doAktivasi();
+});
+</script>
+</body>
+</html>
