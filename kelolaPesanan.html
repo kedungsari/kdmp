@@ -169,6 +169,7 @@ th.chk,td.chk{width:34px;padding-right:0}
       <div class="field"><label for="mJenis">Jenis</label>
         <select id="mJenis"><option value="">Biasa</option><option value="Pre-order">Pre-order</option></select></div>
       <div class="field"><label for="mStatus">Status</label><select id="mStatus"></select></div>
+      <div class="field wide"><label for="mEst">Estimasi tiba ke pembeli (WIB)</label><input type="datetime-local" id="mEst"><small style="color:var(--ink-soft);font-size:.76rem">Pesanan baru terisi otomatis oleh sistem. Ubah bila perlu; kosongkan untuk menghapus estimasi. Pembeli melihatnya di Lacak Pesanan.</small></div>
       <div class="field"><label for="mNama">Nama pembeli *</label><input id="mNama" type="text" autocomplete="off"></div>
       <div class="field"><label for="mHp">No HP/WA</label><input id="mHp" type="tel" autocomplete="off" placeholder="08xxxxxxxxxx"></div>
       <div class="field wide"><label for="mAlamat">Alamat pembeli</label><textarea id="mAlamat" rows="2"></textarea></div>
@@ -279,7 +280,7 @@ function group(rows){
     let o = m.get(k);
     if(!o){
       o = { key:k, id:r.idPesanan, tanggal:r.tanggal, agenKode:r.agenKode, agenNama:r.agenNama, buyerNama:r.buyerNama,
-            buyerHp:r.buyerHp, buyerAlamat:r.buyerAlamat, jenis:r.jenis, mitra:r.mitra || '', status:'', items:[], total:0, ongkir:0 };
+            buyerHp:r.buyerHp, buyerAlamat:r.buyerAlamat, jenis:r.jenis, mitra:r.mitra || '', status:'', statusDiubah:r.statusDiubah || '', estimasi:r.estimasi || '', items:[], total:0, ongkir:0 };
       m.set(k, o);
     }
     if(!o.status && r.status) o.status = r.status;
@@ -375,7 +376,7 @@ function render(){
         <td>${o.items.length} item<small>${ringkas}</small></td>
         <td class="num">${rp(o.total + o.ongkir)}${o.ongkir ? `<small>termasuk ongkir ${rp(o.ongkir)}</small>` : ''}</td>
         <td>${esc(o.jenis)}${o.mitra ? `<span style="display:inline-block;background:#FFF3E3;color:#B4440B;border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:700">🍽️ ${esc(o.mitra)}</span>` : ''}</td>
-        <td class="keep"><select class="stsel" data-id="${esc(o.id)}" ${ada ? '' : 'disabled'} aria-label="Status pesanan">${STATUSES.map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select></td>
+        <td class="keep"><select class="stsel" data-id="${esc(o.id)}" ${ada ? '' : 'disabled'} aria-label="Status pesanan">${STATUSES.map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select>${o.statusDiubah ? `<small>diubah ${esc(fmtTime(o.statusDiubah))}</small>` : ''}${o.estimasi && o.status !== 'Selesai' && o.status !== 'Batal' ? `<small>estimasi tiba ${esc(fmtTime(o.estimasi))}</small>` : ''}</td>
         <td class="keep"><div class="acts">
           <button class="btn ghost sm" data-act="print" data-key="${esc(o.key)}">🖨 Struk</button>
           <button class="btn ghost sm" data-act="wa" data-key="${esc(o.key)}">💬 WA</button>
@@ -400,7 +401,7 @@ $('tblOrders').addEventListener('change', async e => {
   s.disabled = true;
   try {
     await Admin.post({ action:'statusPesanan', id:o.id, status:s.value });
-    o.status = s.value; toast('Status diperbarui ✔');
+    o.status = s.value; o.statusDiubah = new Date().toISOString(); toast('Status diperbarui ✔');
   } catch(err){
     if(!err.auth){ s.value = lama; toast(err.message); }
   }
@@ -553,11 +554,13 @@ function openForm(o){
   if(o){
     waktuAwal = toInput(o.tanggal);
     $('mWaktu').value = waktuAwal; $('mAgen').value = o.agenKode || ''; $('mJenis').value = o.jenis === 'Pre-order' ? 'Pre-order' : '';
+    $('mEst').value = o.estimasi ? toInput(o.estimasi) : '';
     $('mStatus').value = o.status; $('mOngkir').value = o.ongkir || ''; $('mNama').value = o.buyerNama; $('mHp').value = o.buyerHp; $('mAlamat').value = o.buyerAlamat === '-' ? '' : o.buyerAlamat;
     formItems = o.items.map(i => ({ name:i.nama, qty:i.jumlah, unit:i.satuan, price:i.harga }));
   } else {
     waktuAwal = '';
     $('mWaktu').value = toInput(new Date().toISOString()); $('mAgen').value = ME.peran === 'agen' ? ME.kode : (AGEN.length ? AGEN[0].kode : ''); $('mJenis').value = '';
+    $('mEst').value = '';
     $('mStatus').value = 'Baru'; $('mOngkir').value = ''; $('mNama').value = ''; $('mHp').value = ''; $('mAlamat').value = '';
     formItems = [emptyItem()];
   }
@@ -639,6 +642,8 @@ $('mSave').addEventListener('click', async () => {
     jenis: $('mJenis').value, status: $('mStatus').value, ongkir: Number($('mOngkir').value) || 0,
     items: formItems.map(it => ({ name:String(it.name).trim(), qty:Number(it.qty), unit:String(it.unit).trim(), price:Number(it.price) }))
   };
+  if($('mEst').value){ const ie = fromInput($('mEst').value); if(!ie) return err('Estimasi tiba tidak valid.'); pesanan.estimasi = ie; }
+  else if(editing) pesanan.estimasi = '';
   if(!editing || wInput !== waktuAwal){ const iso = fromInput(wInput); if(!iso) return err('Waktu tidak valid.'); pesanan.tanggal = iso; }
   err(''); $('mSave').disabled = true; $('mSave').textContent = 'Menyimpan…';
   try {
