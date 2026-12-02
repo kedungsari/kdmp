@@ -275,6 +275,13 @@ footer a.adm:hover,footer a.adm:focus-visible{color:rgba(255,255,255,.7)}
 .lacak-form{display:grid;grid-template-columns:1fr 150px auto;gap:.6rem;align-items:end}
 .lacak-form .field{margin:0}
 @media (max-width:560px){.lacak-form{grid-template-columns:1fr}.lacak-form .btn{width:100%}}
+.lacak[hidden]{display:none}
+.lc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;max-width:640px;margin:0 auto}
+.lc-top .sec-title,.lc-top .sec-sub{text-align:left}
+.lc-close{flex-shrink:0;font:inherit;font-size:.82rem;font-weight:700;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--brand-dark);cursor:pointer}
+.lc-pilih{margin-top:.9rem}
+.lc-pilih label{display:block;font-size:.8rem;font-weight:600;color:var(--ink-soft);margin-bottom:.3rem}
+.lc-pilih select{width:100%;padding:10px 12px;border-radius:var(--r-sm);border:1.5px solid var(--line);font:inherit;font-size:.92rem;background:var(--bg);color:var(--ink)}
 .lc-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.9rem;align-items:center;font-size:.78rem;color:var(--ink-soft)}
 .lc-chips button{font:inherit;font-size:.78rem;font-weight:700;padding:5px 11px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--brand-dark);cursor:pointer}
 .lc-res{margin-top:1.1rem;border-top:1px dashed var(--line);padding-top:1rem}
@@ -405,9 +412,9 @@ footer a.adm:hover,footer a.adm:focus-visible{color:rgba(255,255,255,.7)}
     <div class="grid" id="grid"><p class="status">Memuat produk…</p></div>
   </section>
 
-  <section class="lacak wrap" id="lacak">
-    <h2 class="sec-title">Lacak Pesanan</h2>
-    <p class="sec-sub">Masukkan nomor pesanan Anda untuk melihat statusnya.</p>
+  <section class="lacak wrap" id="lacak" hidden>
+    <div class="lc-top"><div><h2 class="sec-title">Lacak Pesanan</h2>
+    <p class="sec-sub">Masukkan nomor pesanan Anda untuk melihat statusnya.</p></div><button class="lc-close" id="lcClose" type="button" aria-label="Tutup lacak pesanan">✕ Tutup</button></div>
     <div class="lacak-box">
       <form class="lacak-form" id="lcForm" autocomplete="off">
         <div class="field"><label for="lcId">Nomor pesanan</label><input id="lcId" type="text" placeholder="KD-261202-AB3XZ" maxlength="40" autocapitalize="characters"></div>
@@ -415,7 +422,7 @@ footer a.adm:hover,footer a.adm:focus-visible{color:rgba(255,255,255,.7)}
         <button class="btn" id="lcBtn" type="submit">Lacak</button>
       </form>
       <p class="hint" style="text-align:left">Isi 4 digit akhir HP bila saat memesan Anda mengisi nomor HP.</p>
-      <div class="lc-chips" id="lcChips" hidden></div>
+      <div class="lc-pilih" id="lcChips" hidden><label for="lcPilih">Pesanan saya</label><select id="lcPilih"></select></div>
       <div id="lcOut"></div>
     </div>
   </section>
@@ -1234,9 +1241,12 @@ function simpanPesananku(id, hp){
   renderChipsLacak();
 }
 function renderChipsLacak(){
-  const l = pesananku(), box = $('lcChips');
+  const l = pesananku(), box = $('lcChips'), sel = $('lcPilih');
   box.hidden = !l.length;
-  box.innerHTML = l.length ? 'Pesanan saya: ' + l.map(x => `<button type="button" data-id="${esc(x.id)}" data-hp="${esc(x.hp)}">${esc(x.id)}</button>`).join('') : '';
+  sel.innerHTML = '<option value="">— Pilih nomor pesanan saya —</option>' + l.map(x => {
+    const t = new Date(x.t), tg = isNaN(t) ? '' : ' · ' + t.toLocaleDateString('id-ID', { timeZone:'Asia/Jakarta', day:'numeric', month:'short', year:'numeric' });
+    return `<option value="${esc(x.id)}" data-hp="${esc(x.hp)}">${esc(x.id)}${tg}</option>`;
+  }).join('');
 }
 const STATUS_INFO = {
   Baru: 'Pesanan diterima dan menunggu konfirmasi dari agen.',
@@ -1284,13 +1294,18 @@ async function lacak(id, hp){
   finally { $('lcBtn').disabled = false; }
 }
 $('lcForm').addEventListener('submit', e => { e.preventDefault(); lacak($('lcId').value, $('lcHp').value); });
-$('lcChips').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if(!b) return; $('lcId').value = b.dataset.id; $('lcHp').value = b.dataset.hp; lacak(b.dataset.id, b.dataset.hp); });
+$('lcPilih').addEventListener('change', e => { const o = e.target.selectedOptions[0]; if(!o || !o.value) return; $('lcId').value = o.value; $('lcHp').value = o.dataset.hp || ''; lacak(o.value, o.dataset.hp || ''); });
+function tutupLacak(){ $('lacak').hidden = true; $('lcOut').innerHTML = ''; $('lcPilih').value = ''; }
+$('lcClose').addEventListener('click', tutupLacak);
+$('navLacak').addEventListener('click', e => { e.preventDefault(); bukaLacak('', ''); });
 function bukaLacak(id, hp){
-  $('lcId').value = id || ''; $('lcHp').value = hp || '';
+  $('lacak').hidden = false;
+  if(id || !$('lcId').value){ $('lcId').value = id || ''; $('lcHp').value = hp || ''; }
   $('lacak').scrollIntoView({ behavior:'smooth', block:'start' });
+  if(!id) setTimeout(() => { try { $('lcId').focus({ preventScroll:true }); } catch(e){} }, 350);
   if(id) lacak(id, hp);
 }
-(function(){ const q = new URLSearchParams(location.search).get('lacak'); renderChipsLacak(); if(q) setTimeout(() => bukaLacak(q.toUpperCase(), (pesananku().find(x => x.id === q.toUpperCase()) || {}).hp), 600); })();
+(function(){ const q = new URLSearchParams(location.search).get('lacak'); renderChipsLacak(); if(!q && location.hash === '#lacak') setTimeout(() => bukaLacak('', ''), 400); if(q) setTimeout(() => bukaLacak(q.toUpperCase(), (pesananku().find(x => x.id === q.toUpperCase()) || {}).hp), 600); })();
 function tampilNoPesanan(id, est){
   $('noId').textContent = id;
   $('noEst').hidden = !est; $('noEst').innerHTML = est ? 'Perkiraan sampai:<br><b>' + esc(est) + '</b>' : '';
