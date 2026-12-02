@@ -159,6 +159,7 @@ button{font-family:inherit}
   letter-spacing:.04em;text-transform:uppercase;padding:4px 11px;border-radius:100px;box-shadow:0 4px 10px rgba(0,0,0,.18)
 }
 .badge.baru{background:#2B2223}.badge.promo{background:var(--brand)}.badge.habis{background:#7d8689}
+.price small.sisa{color:#B5382A;font-weight:700;margin-left:8px}
 .card.habis .slider,.card.habis .ph{filter:grayscale(.7);opacity:.7}
 @keyframes flash{0%,100%{box-shadow:var(--shadow)}30%,70%{box-shadow:0 0 0 4px var(--brand),0 14px 34px -14px rgba(208,18,27,.55)}}
 .card.flash{animation:flash 1.8s ease 1}
@@ -431,13 +432,16 @@ footer a.adm:hover,footer a.adm:focus-visible{color:rgba(255,255,255,.7)}
    API_URL : URL Web App Apps Script (Code.gs), berakhiran "/exec".
    Link untuk tiap agen: https://alamat-situs/?agen=kode-agen
    (kode agen = kolom "kode" di sheet Agen). */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxSMOPkqpEjJ7EGO4I47j0P7ANILX23cFs0Vflj2l_7JA1eSdzUj-aSTYm-nNfTno2_/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzFSJx1jina2JVj4_N46zVzDgI5kGcp5NjSGhttqBUtCQru8pUnr-FYfpPHeEoTyuHR/exec';
 
 const CACHE_KEY = 'kdmp_data_v1';
 const CART_KEY  = 'kdmp_cart_v1';
 const AGENT_KEY = 'kdmp_agen_v1';
 const CAT_LABEL = { sayur:'Sayur & Kebun', olahan:'Olahan Pangan', ikan:'Perikanan', ternak:'Peternakan', kerajinan:'Kerajinan', lain:'Lain-lain' };
 const STATUS_LABEL = { baru:'Baru', promo:'Promo', habis:'Stok Habis' };
+/* Stok (hanya produk yang dilacak di inventori punya 'sisa'): sisa = stok - blok order. Saat pre-order batas stok tidak dipakai. */
+const batasStok = p => (p && typeof p.sisa === 'number' && !(typeof TOKO_ST !== 'undefined' && TOKO_ST && TOKO_ST.pre && !TOKO_ST.open)) ? p.sisa : null;
+const stokHabis = p => { const b = batasStok(p); return b !== null && b <= 0; };
 
 let DATA = { produk:[], agen:[], testimoni:[], banner:[], toko:null };
 let TOKO_ST = { open:true };   // status buka/tutup untuk agen yang aktif (lihat hitungToko)
@@ -699,7 +703,8 @@ function renderProducts(){
   const list = activeCat === 'semua' ? DATA.produk : DATA.produk.filter(p => p.cat === activeCat);
   if(!list.length){ $('grid').innerHTML = '<p class="status">Belum ada produk.</p>'; return; }
   $('grid').innerHTML = list.map((p, idx) => {
-    const habis = p.status === 'habis';
+    const habis = p.status === 'habis' || stokHabis(p);
+    const bs = batasStok(p), sisaTag = (bs !== null && bs > 0 && bs <= 5) ? `<small class="sisa">Sisa ${bs}</small>` : '';
     const promo = p.status === 'promo' && p.promoPrice > 0;
     const slides = p.media.map(m => mediaSlide(m, p.name)).join('');
     const f1 = fotoPertama(p);
@@ -708,12 +713,12 @@ function renderProducts(){
       ? `<div class="slider"><div class="slides">${slides}</div>${sliderControls(p.media.length)}</div>`
       : `<div class="ph">${esc(p.icon)}</div>`;
     return `<article class="card${habis ? ' habis' : ''}${portrait ? ' portrait' : ''}" data-pid="${esc(p.id)}" data-idx="${idx}">
-      ${STATUS_LABEL[p.status] ? `<span class="badge ${p.status}">${STATUS_LABEL[p.status]}</span>` : ''}
+      ${STATUS_LABEL[p.status] ? `<span class="badge ${p.status}">${STATUS_LABEL[p.status]}</span>` : (habis ? '<span class="badge habis">Stok Habis</span>' : '')}
       ${visual}
       <div class="body">
         <h3>${esc(p.name)}</h3>
         ${p.desc.length ? `<ul>${p.desc.map(d => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
-        <div class="price">${promo ? `<s>${rp(p.price)}</s>` : ''}${rp(priceOf(p))}<small>/${esc(p.unit)}</small></div>
+        <div class="price">${promo ? `<s>${rp(p.price)}</s>` : ''}${rp(priceOf(p))}<small>/${esc(p.unit)}</small>${sisaTag}</div>
         <button class="add" data-id="${esc(p.id)}" ${habis ? 'disabled' : ''}>${habis ? 'Stok Habis' : '+ Keranjang'}</button>
       </div>
     </article>`;
@@ -774,6 +779,8 @@ $('tabs').addEventListener('change', e => {
 });
 $('grid').addEventListener('click', e => {
   const b = e.target.closest('.add'); if(!b || b.disabled) return;
+  { const p = DATA.produk.find(x => x.id === b.dataset.id), bs = batasStok(p);
+    if(bs !== null && (cart[b.dataset.id] || 0) + 1 > bs){ toast(bs > 0 ? 'Stok ' + p.name + ' tinggal ' + bs : p.name + ' sedang habis'); return; } }
   cart[b.dataset.id] = (cart[b.dataset.id] || 0) + 1;
   TRK.ev('krj', b.dataset.id);
   saveCart(); toast('Ditambahkan ke keranjang 🛒');
@@ -932,7 +939,8 @@ function renderCart(){
   if(DATA.produk.length){
     Object.keys(cart).forEach(id => {
       const p = DATA.produk.find(x => x.id === id);
-      if(!p || p.status === 'habis') delete cart[id];
+      if(!p || p.status === 'habis' || stokHabis(p)) delete cart[id];
+      else { const bs = batasStok(p); if(bs !== null && cart[id] > bs) cart[id] = bs; }
     });
   }
   const ids = Object.keys(cart);
@@ -987,6 +995,8 @@ $('clearBtn').addEventListener('click', async () => {
 $('dItems').addEventListener('click', e => {
   const b = e.target.closest('button[data-q]'); if(!b) return;
   const id = b.dataset.id;
+  { const p = DATA.produk.find(x => x.id === id), bs = batasStok(p);
+    if(Number(b.dataset.q) > 0 && bs !== null && (cart[id] || 0) + 1 > bs){ toast('Stok ' + p.name + ' tinggal ' + bs); return; } }
   cart[id] = (cart[id] || 0) + Number(b.dataset.q);
   if(cart[id] <= 0) delete cart[id];
   saveCart();
@@ -1048,7 +1058,7 @@ async function kirimAntrian(){
       try {
         const r = await fetch(API_URL, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(it.p), keepalive: true });
         const d = await r.json();
-        selesai = !!(d && d.ok === true) || !!(d && d.ok === false && /items kosong|Tidak ada item|Terlalu banyak/.test(d.error || ''));  // galat permanen: jangan diulang terus
+        selesai = !!(d && d.ok === true) || !!(d && d.ok === false && /items kosong|Tidak ada item|Terlalu banyak|tinggal \d|sedang habis/.test(d.error || ''));  // galat permanen: jangan diulang terus
       } catch(e){}
       q = bacaAntrian();
       const i = q.findIndex(x => x.p.kunci === it.p.kunci);
@@ -1072,6 +1082,26 @@ function logOrder(items, buyer, pre){
   const q = bacaAntrian(); q.push({ p: payload, t: Date.now(), n: 0 }); simpanAntrian(q);
   kirimAntrian();   // gagal mencatat tidak boleh mengganggu checkout
 }
+/* Ambil stok terbaru sebelum membuka WhatsApp; true = ada produk yang stoknya kurang (keranjang disesuaikan, checkout dibatalkan). Gagal jaringan = lanjut. */
+async function cekStokTerbaru(items){
+  if(!items.some(it => typeof it.p.sisa === 'number')) return false;
+  try {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 4000);
+    const r = await fetch(API_URL + (API_URL.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now(), { signal: ac.signal });
+    const d = JSON.parse(await r.text()); clearTimeout(tm);
+    if(!d || !Array.isArray(d.produk)) return false;
+    let kurang = '';
+    items.forEach(it => {
+      const baru = d.produk.find(x => x.id === it.p.id); if(!baru) return;
+      if(typeof baru.sisa === 'number'){
+        it.p.sisa = baru.sisa;
+        if(it.qty > baru.sisa && !kurang){ kurang = baru.sisa > 0 ? 'Stok ' + it.p.name + ' tinggal ' + baru.sisa : it.p.name + ' baru saja habis'; }
+      }
+    });
+    if(kurang){ renderCart(); renderProducts(); closeCart(); toast(kurang + '. Keranjang disesuaikan 🙏'); return true; }
+  } catch(e){}
+  return false;
+}
 $('checkoutBtn').addEventListener('click', async () => {
   if(!AGENT) return;
   const items = Object.keys(cart).map(id => ({ p: DATA.produk.find(x => x.id === id), qty: cart[id] })).filter(it => it.p);
@@ -1084,6 +1114,7 @@ $('checkoutBtn').addEventListener('click', async () => {
   refreshToko(false);   // status bisa berubah selama pembeli mengisi data
   if(!TOKO_ST.open && !TOKO_ST.pre){ toast(sopan); return; }
   const pre = !TOKO_ST.open;
+  if(!pre && await cekStokTerbaru(items)) return;   // stok berubah sejak halaman dibuka
 
   const total = items.reduce((s, it) => s + priceOf(it.p) * it.qty, 0);
   let msg = `Halo ${AGENT.nama}, saya ingin memesan:\n`;
