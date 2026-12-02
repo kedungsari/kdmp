@@ -1272,7 +1272,7 @@ async function lacak(id, hp){
       <div class="lc-head"><b>${esc(d.id)}</b><span class="lc-st ${esc(d.status)}">${esc(d.status)}</span></div>
       ${batal ? '' : `<div class="lc-steps">${d.urut.map((u, i) => `<div class="${i <= idx ? 'on' : ''}">${esc(u)}</div>`).join('')}</div>`}
       <p class="lc-msg">${esc(STATUS_INFO[d.status] || '')}${d.jenis === 'Pre-order' ? ' <i>(Pre-order)</i>' : ''}</p>
-      ${diubah ? `<p class="lc-meta" style="margin:-.4rem 0 .8rem">Status “${esc(d.status)}” sejak ${esc(diubah)}</p>` : ''}
+      ${diubah ? `<p class="lc-meta" style="margin:-.4rem 0 .8rem">${d.status === 'Selesai' ? '✅ Selesai pada ' + esc(diubah) : d.status === 'Batal' ? 'Dibatalkan pada ' + esc(diubah) : 'Status “' + esc(d.status) + '” sejak ' + esc(diubah)}</p>` : ''}
       ${estHtml}
       <ul class="lc-items">${d.items.map(it => `<li><span>${esc(it.nama)} × ${esc(it.qty)}</span><span>${rp(it.subtotal)}</span></li>`).join('')}</ul>
       <div class="lc-tot"><span>Total</span><span>${rp(d.total)}</span></div>
