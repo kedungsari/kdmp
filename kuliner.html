@@ -820,6 +820,16 @@ function terapkan(d, diam){
   refreshStatus();
 }
 function tampilError(){ $('wlist').innerHTML = '<p class="status">Warung belum bisa dimuat. Periksa koneksi internet lalu muat ulang halaman.</p>'; }
+
+/* Sistem belum diaktifkan (lisensi): tampilkan pemberitahuan penuh layar */
+function tampilKunci(){
+  try { localStorage.removeItem(CACHE_KEY); } catch(e){}
+  if(document.getElementById('kunciLisensi')) return;
+  const d = document.createElement('div'); d.id = 'kunciLisensi';
+  d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px;font-family:system-ui,sans-serif;';
+  d.innerHTML = '<div style="font-size:54px">🔒</div><h2 style="margin:10px 0 6px;color:#922b21">Toko belum diaktifkan</h2><p style="color:#6b7280;max-width:320px;line-height:1.6;font-size:14px">Sistem ini belum diaktifkan oleh pengelola. Silakan hubungi pengelola toko.</p><a href="setupDeploy.html" style="margin-top:18px;font-size:12px;color:#9ca3af">Aktivasi (khusus pengelola)</a>';
+  document.body.appendChild(d);
+}
 async function load(){
   let cachedRaw = null;
   try { cachedRaw = localStorage.getItem(CACHE_KEY); } catch(e){}
@@ -827,6 +837,7 @@ async function load(){
   if(!API_URL || API_URL.indexOf('PASTE_URL') !== -1){ if(!cachedRaw) tampilError(); return; }
   try {
     const r = await fetch(API_URL), text = await r.text(), d = JSON.parse(text);
+    if(d && d.needAktivasi){ tampilKunci(); return; }
     if(!d || !Array.isArray(d.produk)) throw new Error('format data salah');
     if(text !== cachedRaw){ try { localStorage.setItem(CACHE_KEY, text); } catch(e){} terapkan(d); }
   } catch(e){ if(!cachedRaw) tampilError(); }
