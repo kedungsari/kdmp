@@ -301,11 +301,17 @@ footer a.adm:hover,footer a.adm:focus-visible{color:rgba(255,255,255,.7)}
 .lc-items li{display:flex;justify-content:space-between;gap:1rem;padding:5px 0;border-bottom:1px solid var(--line)}
 .lc-tot{display:flex;justify-content:space-between;font-weight:700;margin-top:.5rem}
 .lc-meta{font-size:.78rem;color:var(--ink-soft);margin-top:.5rem}
-.lc-est{background:#EAF5E6;border-radius:var(--r-md);padding:.7rem .9rem;margin:0 0 .9rem;font-size:.9rem}
-.lc-est small{display:block;color:#2E6B1F;font-weight:600;font-size:.74rem;margin-bottom:2px}
-.lc-est b{display:block;color:#1F4D14}
-.lc-est span{display:block;margin-top:4px;font-size:.78rem;color:#B3261E}
-.lc-est.lewat{background:#FFF1D6}.lc-est.lewat b{color:#8a5a00}
+.lc-tgl{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin:0 0 1rem}
+@media (max-width:560px){.lc-tgl{grid-template-columns:1fr}}
+.lc-tg{display:flex;gap:.6rem;align-items:flex-start;background:var(--bg);border:1.5px solid var(--line);border-radius:var(--r-md);padding:.65rem .75rem}
+.lc-tg .ic{font-size:1.15rem;line-height:1.2}
+.lc-tg small{display:block;font-size:.7rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:2px}
+.lc-tg b{display:block;font-size:.84rem;line-height:1.35;color:var(--ink)}
+.lc-tg em{display:block;font-style:normal;font-size:.8rem;color:var(--ink-soft);margin-top:2px}
+.lc-tg.est{background:#EAF5E6;border-color:#BFDDB5}.lc-tg.est b{color:#1F4D14}.lc-tg.est em{color:#2E6B1F;font-weight:600}
+.lc-tg.ok{background:#EAF5E6;border-color:#BFDDB5}.lc-tg.ok b{color:#1F4D14}
+.lc-tg.lewat{background:#FFF1D6;border-color:#EBCB8B}.lc-tg.lewat em{color:#8a5a00;font-weight:600}.lc-tg .lw{color:#B3261E;font-size:.74rem;font-weight:600}
+.lc-tg.mati b{color:var(--ink-soft);font-weight:600}
 .lc-err{color:var(--brand-dark);font-size:.85rem;margin-top:.8rem}
 .nav-lacak{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:var(--bg);color:var(--brand-dark);border:1.5px solid var(--line);font-weight:700;font-size:.85rem;text-decoration:none;white-space:nowrap}
 @media (max-width:420px){.nav-lacak{padding:8px 11px;font-size:.78rem}}
@@ -472,7 +478,7 @@ footer a.adm:hover,footer a.adm:focus-visible{color:rgba(255,255,255,.7)}
   <h4 id="noTitle">Pesanan Terkirim ✔</h4>
   <p class="intro">Simpan nomor pesanan ini untuk melacak statusnya.</p>
   <div class="no-box"><b id="noId"></b><small>Nomor ini juga tertulis di pesan WhatsApp Anda</small></div>
-  <p class="intro" id="noEst" hidden style="margin-top:-.4rem"></p>
+  <p class="intro" style="margin-top:-.4rem">Status dan estimasi sampai pesanan Anda bisa dicek kapan saja lewat tombol <b>📦 Lacak</b>.</p>
   <div class="m-actions">
     <button class="btn ghost" id="noCopy" type="button">Salin nomor</button>
     <button class="btn" id="noLacak" type="button">Lacak pesanan</button>
@@ -506,7 +512,7 @@ footer a.adm:hover,footer a.adm:focus-visible{color:rgba(255,255,255,.7)}
    API_URL : URL Web App Apps Script (Code.gs), berakhiran "/exec".
    Link untuk tiap agen: https://alamat-situs/?agen=kode-agen
    (kode agen = kolom "kode" di sheet Agen). */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxqGfgFwFVb0A2ajeGOAdO5-nRWOrhjTXd1a1cUAYq85EZirBxMGdwwrP-c86y-qqEs/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbyOVc7GfxaU3_XyyWXoERYK8MaUyDD_F8MgFo8knRwyeKBBZ-zt5ZZzfg1NnQTmbCO_/exec';
 
 const CACHE_KEY = 'kdmp_data_v1';
 const CART_KEY  = 'kdmp_cart_v1';
@@ -1192,12 +1198,12 @@ $('checkoutBtn').addEventListener('click', async () => {
 
   const total = items.reduce((s, it) => s + priceOf(it.p) * it.qty, 0);
   const idPes = idPesananBaru();
-  const estTeks = pre ? '' : teksEstimasi(hitungEstimasi(DATA.toko && DATA.toko.estimasiToko));
+  const linkLacak = location.origin + location.pathname + '?agen=' + encodeURIComponent(AGENT.kode) + '&lacak=' + encodeURIComponent(idPes) + '#lacak';
   let msg = `Halo ${AGENT.nama}, saya ingin memesan (No. Pesanan: *${idPes}*):\n`;
   items.forEach((it, i) => { msg += `${i+1}. ${it.p.name} x${it.qty} (${rp(priceOf(it.p) * it.qty)})\n`; });
   msg += `\nEstimasi total: ${rp(total)}\n\nNama: ${buyer.nama}\nAlamat: ${buyer.alamat || '-'}\n\nMohon konfirmasi ketersediaan, harga, dan ongkos kirim. Terima kasih 🙏`;
 
-  if(estTeks) msg += `\n\nPerkiraan sampai: ${estTeks}`;
+  msg += `\n\nCek Status Pesanan Anda di "Lacak": ${linkLacak}`;
   if(pre) msg += '\n\n📌 Pesanan ini dikirim saat toko tutup (pre-order). Mohon diproses saat toko buka.';
 
   logOrder(items, buyer, pre, idPes);
@@ -1207,19 +1213,18 @@ $('checkoutBtn').addEventListener('click', async () => {
   if(!w) location.href = waLink(msg);
 
   cart = {}; saveCart(); closeCart();
-  tampilNoPesanan(idPes, pre ? '' : estTeks);
+  tampilNoPesanan(idPes);
 });
 
 
 
-/* Estimasi tiba: waktu pesan + menit, dibulatkan ke atas kelipatan 30 menit; tampil sebagai rentang +/- 30 menit lengkap dengan tanggal (WIB). */
-function hitungEstimasi(menit){ const b = 1800000; return new Date(Math.ceil((Date.now() + Math.max(10, Number(menit) || 180) * 60000) / b) * b); }
-function teksEstimasi(t){
-  t = new Date(t); if(isNaN(t)) return '';
+/* Estimasi sampai diatur admin per pesanan; tampil sebagai tanggal + rentang +/- 30 menit (WIB). */
+function bagianEstimasi(t){
+  t = new Date(t); if(isNaN(t)) return null;
   const z = { timeZone:'Asia/Jakarta' };
   const tgl = t.toLocaleDateString('id-ID', Object.assign({ weekday:'long', day:'numeric', month:'long', year:'numeric' }, z));
   const jam = x => new Date(x).toLocaleTimeString('id-ID', Object.assign({ hour:'2-digit', minute:'2-digit', hourCycle:'h23' }, z)).replace(':', '.');
-  return tgl + ', sekitar ' + jam(t.getTime() - 1800000) + '–' + jam(t.getTime() + 1800000) + ' WIB';
+  return { tgl, jam: 'sekitar ' + jam(t.getTime() - 1800000) + '–' + jam(t.getTime() + 1800000) + ' WIB' };
 }
 
 /* ================= Lacak pesanan ================= */
@@ -1267,26 +1272,23 @@ async function lacak(id, hp){
     simpanPesananku(d.id, hp);
     const batal = d.status === 'Batal', idx = d.urut.indexOf(d.status);
     const fmtW = iso => { const t = new Date(iso); return isNaN(t) ? '' : t.toLocaleString('id-ID', { timeZone:'Asia/Jakarta', day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }) + ' WIB'; };
-    const diubah = d.diubah ? fmtW(d.diubah) : '';
-    let estHtml = '';
-    if(d.status !== 'Selesai' && d.status !== 'Batal'){
-      if(d.estimasi){
-        const lewat = new Date(d.estimasi).getTime() + 1800000 < Date.now();
-        estHtml = `<div class="lc-est${lewat ? ' lewat' : ''}"><small>Estimasi sampai</small><b>${esc(teksEstimasi(d.estimasi))}</b>${lewat ? '<span>Sudah melewati estimasi. Silakan hubungi agen untuk kabar terbaru.</span>' : ''}</div>`;
-      } else if(d.jenis === 'Pre-order'){
-        estHtml = '<div class="lc-est"><small>Estimasi sampai</small><b>Akan dikonfirmasi saat toko buka</b></div>';
-      }
-    }
-    const tgl = new Date(d.waktu), ts = isNaN(tgl) ? '' : tgl.toLocaleString('id-ID', { timeZone:'Asia/Jakarta', day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }) + ' WIB';
+    const kartu = (ikon, judul, isi, sub, cls) => `<div class="lc-tg ${cls || ''}"><span class="ic" aria-hidden="true">${ikon}</span><div><small>${judul}</small><b>${isi}</b>${sub ? '<em>' + sub + '</em>' : ''}</div></div>`;
+    const selesai = d.status === 'Selesai', dibatal = d.status === 'Batal';
+    const pe = d.estimasi ? bagianEstimasi(d.estimasi) : null;
+    const lewat = pe && !selesai && !dibatal && new Date(d.estimasi).getTime() + 1800000 < Date.now();
+    const kEst = dibatal ? kartu('🚚', 'Estimasi sampai', '—', '', 'mati')
+      : pe ? kartu('🚚', 'Estimasi sampai', esc(pe.tgl), esc(pe.jam) + (lewat ? '<br><span class="lw">Melewati estimasi, hubungi agen</span>' : ''), lewat ? 'lewat' : 'est')
+      : kartu('🚚', 'Estimasi sampai', d.jenis === 'Pre-order' ? 'Dikonfirmasi saat toko buka' : 'Menunggu konfirmasi agen', '', 'mati');
+    const kSel = selesai ? kartu('✅', 'Selesai', esc(fmtW(d.diubah)), '', 'ok') : dibatal ? kartu('🚫', 'Dibatalkan', esc(d.diubah ? fmtW(d.diubah) : '—'), '', 'mati') : kartu('✅', 'Selesai', 'Belum selesai', '', 'mati');
+    const panelTgl = `<div class="lc-tgl">${kartu('🛒', 'Tanggal order', esc(fmtW(d.waktu)), '', '')}${kEst}${kSel}</div>`;
     out.innerHTML = `<div class="lc-res">
       <div class="lc-head"><b>${esc(d.id)}</b><span class="lc-st ${esc(d.status)}">${esc(d.status)}</span></div>
       ${batal ? '' : `<div class="lc-steps">${d.urut.map((u, i) => `<div class="${i <= idx ? 'on' : ''}">${esc(u)}</div>`).join('')}</div>`}
       <p class="lc-msg">${esc(STATUS_INFO[d.status] || '')}${d.jenis === 'Pre-order' ? ' <i>(Pre-order)</i>' : ''}</p>
-      ${diubah ? `<p class="lc-meta" style="margin:-.4rem 0 .8rem">${d.status === 'Selesai' ? '✅ Selesai pada ' + esc(diubah) : d.status === 'Batal' ? 'Dibatalkan pada ' + esc(diubah) : 'Status “' + esc(d.status) + '” sejak ' + esc(diubah)}</p>` : ''}
-      ${estHtml}
+      ${panelTgl}
       <ul class="lc-items">${d.items.map(it => `<li><span>${esc(it.nama)} × ${esc(it.qty)}</span><span>${rp(it.subtotal)}</span></li>`).join('')}</ul>
       <div class="lc-tot"><span>Total</span><span>${rp(d.total)}</span></div>
-      <p class="lc-meta">${ts ? 'Dipesan ' + esc(ts) : ''}${d.warung ? ' · ' + esc(d.warung) : ''}${d.agen ? ' · Agen ' + esc(d.agen) : ''}</p>
+      <p class="lc-meta">${[d.warung ? esc(d.warung) : '', d.agen ? 'Agen ' + esc(d.agen) : ''].filter(Boolean).join(' · ')}</p>
       <p style="margin-top:.8rem"><button class="btn ghost" type="button" id="lcRef">↻ Perbarui status</button></p>
     </div>`;
     $('lcRef').addEventListener('click', () => lacak(d.id, hp));
@@ -1306,9 +1308,8 @@ function bukaLacak(id, hp){
   if(id) lacak(id, hp);
 }
 (function(){ const q = new URLSearchParams(location.search).get('lacak'); renderChipsLacak(); if(!q && location.hash === '#lacak') setTimeout(() => bukaLacak('', ''), 400); if(q) setTimeout(() => bukaLacak(q.toUpperCase(), (pesananku().find(x => x.id === q.toUpperCase()) || {}).hp), 600); })();
-function tampilNoPesanan(id, est){
+function tampilNoPesanan(id){
   $('noId').textContent = id;
-  $('noEst').hidden = !est; $('noEst').innerHTML = est ? 'Perkiraan sampai:<br><b>' + esc(est) + '</b>' : '';
   const ov = $('noOverlay'), md = $('noModal');
   const tutup = () => { ov.classList.remove('open'); md.classList.remove('open'); };
   ov.classList.add('open'); md.classList.add('open');
