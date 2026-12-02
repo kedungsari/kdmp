@@ -75,6 +75,8 @@ td small{display:block;color:var(--ink-soft);font-size:.74rem}
 tr.batal td{opacity:.55}
 tr.batal td.keep{opacity:1}
 .acts{display:flex;gap:.4rem;white-space:nowrap}
+.estl{display:block;margin-top:6px;font-size:.7rem;font-weight:700;color:var(--ink-soft)}
+.estin{display:block;margin-top:2px;padding:4px 6px;border-radius:8px;border:1.5px solid var(--line);font:inherit;font-size:.78rem;background:#fff;max-width:185px}
 .stsel{padding:5px 8px;border-radius:8px;border:1.5px solid var(--line);font:inherit;font-size:.8rem;font-weight:600;background:#fff;cursor:pointer}
 .empty{padding:2rem;text-align:center;color:var(--ink-soft)}
 .note{font-size:.8rem;color:var(--ink-soft);margin-top:.6rem}
@@ -376,7 +378,7 @@ function render(){
         <td>${o.items.length} item<small>${ringkas}</small></td>
         <td class="num">${rp(o.total + o.ongkir)}${o.ongkir ? `<small>termasuk ongkir ${rp(o.ongkir)}</small>` : ''}</td>
         <td>${esc(o.jenis)}${o.mitra ? `<span style="display:inline-block;background:#FFF3E3;color:#B4440B;border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:700">🍽️ ${esc(o.mitra)}</span>` : ''}</td>
-        <td class="keep"><select class="stsel" data-id="${esc(o.id)}" ${ada ? '' : 'disabled'} aria-label="Status pesanan">${STATUSES.map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select>${o.statusDiubah ? `<small>diubah ${esc(fmtTime(o.statusDiubah))}</small>` : ''}${o.estimasi && o.status !== 'Selesai' && o.status !== 'Batal' ? `<small>estimasi tiba ${esc(fmtTime(o.estimasi))}</small>` : ''}</td>
+        <td class="keep"><select class="stsel" data-id="${esc(o.id)}" ${ada ? '' : 'disabled'} aria-label="Status pesanan">${STATUSES.map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select>${o.statusDiubah ? `<small>diubah ${esc(fmtTime(o.statusDiubah))}</small>` : ''}<label class="estl">Estimasi sampai<input type="datetime-local" class="estin" data-id="${esc(o.id)}" value="${o.estimasi ? esc(toInput(o.estimasi)) : ''}" ${ada ? '' : 'disabled'} ${o.status === 'Selesai' || o.status === 'Batal' ? 'disabled' : ''}></label></td>
         <td class="keep"><div class="acts">
           <button class="btn ghost sm" data-act="print" data-key="${esc(o.key)}">🖨 Struk</button>
           <button class="btn ghost sm" data-act="wa" data-key="${esc(o.key)}">💬 WA</button>
@@ -395,6 +397,16 @@ $('tblOrders').addEventListener('click', e => {
   if(b.dataset.act === 'print') cetakStruk([o]); else if(b.dataset.act === 'wa') openWa(o); else if(b.dataset.act === 'edit') openForm(o); else openDelete(o);
 });
 $('tblOrders').addEventListener('change', async e => {
+  const ei = e.target.closest('.estin');
+  if(ei){
+    const o = ORDERS.find(x => x.id === ei.dataset.id); if(!o) return;
+    const lamaE = o.estimasi || '', baru = ei.value ? fromInput(ei.value) : '';
+    if(ei.value && !baru){ toast('Estimasi tidak valid'); return; }
+    ei.disabled = true;
+    try { await Admin.post({ action:'estimasiPesanan', id:o.id, estimasi:baru }); o.estimasi = baru; toast(baru ? 'Estimasi sampai disimpan ✔' : 'Estimasi dihapus'); }
+    catch(err){ if(!err.auth){ o.estimasi = lamaE; toast(err.message); } }
+    render(); return;
+  }
   const s = e.target.closest('.stsel'); if(!s) return;
   const o = ORDERS.find(x => x.id === s.dataset.id); if(!o) return;
   const lama = o.status;
