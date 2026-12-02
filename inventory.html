@@ -50,6 +50,7 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--ink);line-hei
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;margin-bottom:1.2rem}
 .stat{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow);padding:1rem 1.2rem}
 .stat span{font-size:.76rem;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em}
+.stat small{display:block;font-size:.72rem;color:var(--ink-soft);margin-top:3px;font-weight:500}
 .stat strong{display:block;font-family:var(--font-display);font-size:1.45rem;color:var(--teal-dark);margin-top:.15rem}
 .tbl-wrap{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow);overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.88rem}
@@ -127,6 +128,9 @@ td.keet{max-width:320px;overflow-wrap:anywhere}
     <div class="stat"><span>Menipis</span><strong id="sLow">0</strong></div>
     <div class="stat"><span>Habis (bisa dipesan 0)</span><strong id="sOut">0</strong></div>
     <div class="stat"><span>Blok order aktif</span><strong id="sBlok">0</strong></div>
+    <div class="stat wide"><span>Nilai stok (modal / HPP)</span><strong id="sModal">Rp 0</strong><small id="sModalNote"></small></div>
+    <div class="stat wide"><span>Potensi nilai jual</span><strong id="sJual">Rp 0</strong><small>stok fisik × harga jual saat ini</small></div>
+    <div class="stat wide"><span>Nilai yang diblok (modal)</span><strong id="sNilaiBlok">Rp 0</strong><small>bagian dari nilai stok</small></div>
   </div>
 
   <div class="tabs" id="tabs">
@@ -142,7 +146,7 @@ td.keet{max-width:320px;overflow-wrap:anywhere}
         <select id="fSel"><option value="semua">Semua produk</option><option value="lacak">Yang dilacak</option><option value="rendah">Menipis / habis</option><option value="blok">Ada blok order</option><option value="belum">Belum dilacak</option></select></div>
       <div class="field"><label for="fQ">Cari produk</label><input type="search" id="fQ" placeholder="Nama produk…"></div>
     </div>
-    <p class="hint">Stok fisik = stok masuk − penjualan toko (pesanan Batal tidak dihitung). <b>Bisa dipesan</b> = stok fisik − blok order. Produk yang belum dilacak tidak dibatasi di toko; klik “Mulai lacak” dan isi stok awal.</p>
+    <p class="hint"><b>Terjual</b> diambil otomatis dari sheet Pesanan: semua pesanan toko sejak stok awal dicatat, kecuali yang berstatus Batal (pesanan yang dibatalkan mengembalikan stok). <b>Stok fisik</b> = masuk − terjual. <b>Bisa dipesan</b> = stok fisik − blok order. <b>Nilai modal</b> = stok fisik × HPP (harga beli di sheet Produk / PO); <b>nilai jual</b> = stok fisik × harga jual saat ini. Produk yang belum dilacak tidak dibatasi di toko; klik “Mulai lacak” dan isi stok awal.</p>
     <div class="tbl-wrap" id="tblStok"></div>
   </section>
 
@@ -214,6 +218,7 @@ td.keet{max-width:320px;overflow-wrap:anywhere}
 const TZ = 'Asia/Jakarta';
 let PROD = [], BLOK = [], STOK = [], ALASAN = [], MENIPIS = 5, tab = 'stok';
 const $ = id => document.getElementById(id);
+const rp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
 const num = n => (Number(n) || 0).toLocaleString('id-ID', { maximumFractionDigits: 3 });
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -257,6 +262,12 @@ function render(){
   $('sLow').textContent = lacak.filter(p => p.tersedia > 0 && p.tersedia <= MENIPIS).length;
   $('sOut').textContent = lacak.filter(p => p.tersedia <= 0).length;
   $('sBlok').textContent = BLOK.filter(b => b.status === 'Aktif').length;
+  const nM = p => (p.dilacak && p.hpp != null) ? Math.max(0, p.fisik) * p.hpp : 0, nJ = p => p.dilacak ? Math.max(0, p.fisik) * (p.jual || 0) : 0;
+  const tanpaHpp = lacak.filter(p => p.hpp == null && p.fisik > 0).length;
+  $('sModal').textContent = rp(lacak.reduce((a, p) => a + nM(p), 0));
+  $('sModalNote').textContent = tanpaHpp ? tanpaHpp + ' produk belum punya HPP (belum dihitung)' : 'stok fisik × HPP';
+  $('sJual').textContent = rp(lacak.reduce((a, p) => a + nJ(p), 0));
+  $('sNilaiBlok').textContent = rp(lacak.reduce((a, p) => a + (p.hpp != null ? p.blok * p.hpp : 0), 0));
 
   // --- Stok ---
   const f = $('fSel').value, q = norm($('fQ').value);
@@ -269,10 +280,13 @@ function render(){
     return true;
   });
   $('tblStok').innerHTML = !rows.length ? '<div class="empty">Tidak ada produk yang cocok.</div>' :
-    `<table><thead><tr><th>Produk</th><th class="num">Stok fisik</th><th class="num">Diblok</th><th class="num">Bisa dipesan</th><th>Status</th><th></th></tr></thead><tbody>` +
+    `<table><thead><tr><th>Produk</th><th class="num">Masuk</th><th class="num">Terjual</th><th class="num">Stok fisik</th><th class="num">Diblok</th><th class="num">Bisa dipesan</th><th class="num">Nilai modal</th><th class="num">Nilai jual</th><th>Status</th><th></th></tr></thead><tbody>` +
     rows.map(p => `<tr><td><b>${esc(p.nama)}</b>${p.yatim ? '<small>Nama ini tidak ada lagi di sheet Produk</small>' : (p.satuan ? '<small>' + esc(p.satuan) + '</small>' : '')}</td>
+      <td class="num">${p.dilacak ? num(p.masuk) : '—'}</td><td class="num">${p.dilacak ? num(p.terjual) : '—'}</td>
       <td class="num">${p.dilacak ? num(p.fisik) : '—'}</td><td class="num">${p.blok ? '<span class="chip blk">' + num(p.blok) + '</span>' : (p.dilacak ? '0' : '—')}</td>
-      <td class="num"><b>${p.dilacak ? num(p.tersedia) : '—'}</b></td><td>${chipStok(p)}</td>
+      <td class="num"><b>${p.dilacak ? num(p.tersedia) : '—'}</b></td>
+      <td class="num">${!p.dilacak ? '—' : (p.hpp == null ? '<small>HPP kosong</small>' : rp(nM(p)))}${p.dilacak && p.hpp != null ? '<small>@ ' + rp(p.hpp) + '</small>' : ''}</td>
+      <td class="num">${p.dilacak ? rp(nJ(p)) : '—'}${p.dilacak ? '<small>@ ' + rp(p.jual) + '</small>' : ''}</td><td>${chipStok(p)}</td>
       <td class="act">${p.dilacak
         ? `<button class="btn xs" data-a="stok" data-n="${esc(p.nama)}">+ Stok</button><button class="btn xs ghost" data-a="blok" data-n="${esc(p.nama)}">⛔ Blok</button>`
         : (p.yatim ? '' : `<button class="btn xs" data-a="awal" data-n="${esc(p.nama)}">Mulai lacak</button>`)}</td></tr>`).join('') + '</tbody></table>';
