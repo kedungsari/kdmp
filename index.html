@@ -268,6 +268,44 @@ footer a.adm:hover,footer a.adm:focus-visible{color:rgba(255,255,255,.7)}
 .m-actions{display:flex;gap:.7rem}
 .overlay.top{z-index:1700}
 
+
+/* ===== Lacak pesanan ===== */
+.lacak{padding:34px 0 8px}
+.lacak-box{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r-lg);padding:1.3rem 1.2rem;max-width:640px;margin:0 auto}
+.lacak-form{display:grid;grid-template-columns:1fr 150px auto;gap:.6rem;align-items:end}
+.lacak-form .field{margin:0}
+@media (max-width:560px){.lacak-form{grid-template-columns:1fr}.lacak-form .btn{width:100%}}
+.lc-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.9rem;align-items:center;font-size:.78rem;color:var(--ink-soft)}
+.lc-chips button{font:inherit;font-size:.78rem;font-weight:700;padding:5px 11px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--brand-dark);cursor:pointer}
+.lc-res{margin-top:1.1rem;border-top:1px dashed var(--line);padding-top:1rem}
+.lc-head{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:.8rem}
+.lc-head b{font-size:1.02rem;letter-spacing:.02em;-webkit-user-select:text;user-select:text}
+.lc-st{display:inline-block;padding:4px 12px;border-radius:99px;font-size:.8rem;font-weight:700;background:#FFF1D6;color:#8a5a00}
+.lc-st.Selesai{background:#E4F3DF;color:#2E6B1F}.lc-st.Batal{background:#FBE4E0;color:#B3261E}.lc-st.Dikirim{background:#E1EEFB;color:#1F5E99}
+.lc-steps{display:flex;margin:.4rem 0 .9rem}
+.lc-steps div{flex:1;text-align:center;font-size:.72rem;color:var(--ink-soft);position:relative;padding-top:24px}
+.lc-steps div::before{content:'';position:absolute;top:7px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#DADFE0;z-index:1}
+.lc-steps div::after{content:'';position:absolute;top:13px;left:-50%;width:100%;height:2px;background:#DADFE0}
+.lc-steps div:first-child::after{display:none}
+.lc-steps div.on{color:var(--ink);font-weight:700}
+.lc-steps div.on::before,.lc-steps div.on::after{background:var(--brand)}
+.lc-msg{font-size:.9rem;margin-bottom:.8rem}
+.lc-items{list-style:none;font-size:.88rem;margin-bottom:.6rem}
+.lc-items li{display:flex;justify-content:space-between;gap:1rem;padding:5px 0;border-bottom:1px solid var(--line)}
+.lc-tot{display:flex;justify-content:space-between;font-weight:700;margin-top:.5rem}
+.lc-meta{font-size:.78rem;color:var(--ink-soft);margin-top:.5rem}
+.lc-est{background:#EAF5E6;border-radius:var(--r-md);padding:.7rem .9rem;margin:0 0 .9rem;font-size:.9rem}
+.lc-est small{display:block;color:#2E6B1F;font-weight:600;font-size:.74rem;margin-bottom:2px}
+.lc-est b{display:block;color:#1F4D14}
+.lc-est span{display:block;margin-top:4px;font-size:.78rem;color:#B3261E}
+.lc-est.lewat{background:#FFF1D6}.lc-est.lewat b{color:#8a5a00}
+.lc-err{color:var(--brand-dark);font-size:.85rem;margin-top:.8rem}
+.nav-lacak{flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:999px;background:var(--bg);color:var(--brand-dark);border:1.5px solid var(--line);font-weight:700;font-size:.85rem;text-decoration:none;white-space:nowrap}
+@media (max-width:420px){.nav-lacak{padding:8px 11px;font-size:.78rem}}
+.no-box{background:var(--bg);border:1.5px dashed var(--brand);border-radius:var(--r-md);text-align:center;padding:.9rem;margin:.4rem 0 1rem}
+.no-box b{display:block;font-size:1.35rem;letter-spacing:.05em;color:var(--brand-dark);-webkit-user-select:text;user-select:text}
+.no-box small{color:var(--ink-soft);font-size:.78rem}
+
 /* ===== Lightbox ===== */
 .lightbox{position:fixed;inset:0;background:rgba(25,10,12,.9);display:flex;align-items:center;justify-content:center;z-index:1800;opacity:0;pointer-events:none;transition:opacity .3s;padding:20px}
 .lightbox.open{opacity:1;pointer-events:auto}
@@ -347,6 +385,7 @@ footer a.adm:hover,footer a.adm:focus-visible{color:rgba(255,255,255,.7)}
         <p id="brandSub">Kalurahan Kedungsari</p>
       </div>
     </div>
+    <a class="nav-lacak" href="#lacak" id="navLacak">📦 Lacak</a>
     <a class="kul-link" id="kulLink" href="kuliner.html" hidden>🍽️ Kuliner</a>
     <button class="cart-btn" id="cartBtn" aria-label="Buka keranjang belanja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1.003 1.003 0 0 0 20 4H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg><span class="cnt" id="cnt">0</span></button>
   </div>
@@ -364,6 +403,21 @@ footer a.adm:hover,footer a.adm:focus-visible{color:rgba(255,255,255,.7)}
   <section class="products wrap" id="produk">
     <div class="tabs" id="tabs"></div>
     <div class="grid" id="grid"><p class="status">Memuat produk…</p></div>
+  </section>
+
+  <section class="lacak wrap" id="lacak">
+    <h2 class="sec-title">Lacak Pesanan</h2>
+    <p class="sec-sub">Masukkan nomor pesanan Anda untuk melihat statusnya.</p>
+    <div class="lacak-box">
+      <form class="lacak-form" id="lcForm" autocomplete="off">
+        <div class="field"><label for="lcId">Nomor pesanan</label><input id="lcId" type="text" placeholder="KD-261202-AB3XZ" maxlength="40" autocapitalize="characters"></div>
+        <div class="field"><label for="lcHp">4 digit akhir HP</label><input id="lcHp" type="tel" inputmode="numeric" maxlength="4" placeholder="1234"></div>
+        <button class="btn" id="lcBtn" type="submit">Lacak</button>
+      </form>
+      <p class="hint" style="text-align:left">Isi 4 digit akhir HP bila saat memesan Anda mengisi nomor HP.</p>
+      <div class="lc-chips" id="lcChips" hidden></div>
+      <div id="lcOut"></div>
+    </div>
   </section>
 
   <section class="testi wrap" id="testiSec" hidden>
@@ -406,6 +460,19 @@ footer a.adm:hover,footer a.adm:focus-visible{color:rgba(255,255,255,.7)}
   </div>
 </div>
 
+<div class="overlay top" id="noOverlay"></div>
+<div class="modal" id="noModal" role="dialog" aria-modal="true" aria-labelledby="noTitle">
+  <h4 id="noTitle">Pesanan Terkirim ✔</h4>
+  <p class="intro">Simpan nomor pesanan ini untuk melacak statusnya.</p>
+  <div class="no-box"><b id="noId"></b><small>Nomor ini juga tertulis di pesan WhatsApp Anda</small></div>
+  <p class="intro" id="noEst" hidden style="margin-top:-.4rem"></p>
+  <div class="m-actions">
+    <button class="btn ghost" id="noCopy" type="button">Salin nomor</button>
+    <button class="btn" id="noLacak" type="button">Lacak pesanan</button>
+  </div>
+  <p class="hint"><a href="#" id="noTutup" style="color:inherit">Tutup</a></p>
+</div>
+
 <div class="overlay top" id="confirmOverlay"></div>
 <div class="modal" id="confirmModal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
   <h4 id="confirmTitle">Kosongkan Keranjang?</h4>
@@ -432,7 +499,7 @@ footer a.adm:hover,footer a.adm:focus-visible{color:rgba(255,255,255,.7)}
    API_URL : URL Web App Apps Script (Code.gs), berakhiran "/exec".
    Link untuk tiap agen: https://alamat-situs/?agen=kode-agen
    (kode agen = kolom "kode" di sheet Agen). */
-const API_URL = 'https://script.google.com/macros/s/AKfycbzFSJx1jina2JVj4_N46zVzDgI5kGcp5NjSGhttqBUtCQru8pUnr-FYfpPHeEoTyuHR/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxqGfgFwFVb0A2ajeGOAdO5-nRWOrhjTXd1a1cUAYq85EZirBxMGdwwrP-c86y-qqEs/exec';
 
 const CACHE_KEY = 'kdmp_data_v1';
 const CART_KEY  = 'kdmp_cart_v1';
@@ -1071,10 +1138,10 @@ async function kirimAntrian(){
   if(bacaAntrian().length) setTimeout(kirimAntrian, 15000);
 }
 window.addEventListener('online', kirimAntrian);
-function logOrder(items, buyer, pre){
+function logOrder(items, buyer, pre, idPes){
   if(!API_URL || API_URL.indexOf('PASTE_URL') !== -1) return;
   const payload = {
-    kunci: kunciBaru(),
+    kunci: kunciBaru(), idUsulan: idPes,
     agenKode: AGENT.kode, agenNama: AGENT.nama, preorder: !!pre,
     buyerNama: buyer.nama, buyerHp: buyer.hp, buyerAlamat: buyer.alamat,
     items: items.map(it => ({ name: it.p.name, qty: it.qty, unit: it.p.unit, price: priceOf(it.p), subtotal: priceOf(it.p) * it.qty }))
@@ -1117,20 +1184,123 @@ $('checkoutBtn').addEventListener('click', async () => {
   if(!pre && await cekStokTerbaru(items)) return;   // stok berubah sejak halaman dibuka
 
   const total = items.reduce((s, it) => s + priceOf(it.p) * it.qty, 0);
-  let msg = `Halo ${AGENT.nama}, saya ingin memesan:\n`;
+  const idPes = idPesananBaru();
+  const estTeks = pre ? '' : teksEstimasi(hitungEstimasi(DATA.toko && DATA.toko.estimasiToko));
+  let msg = `Halo ${AGENT.nama}, saya ingin memesan (No. Pesanan: *${idPes}*):\n`;
   items.forEach((it, i) => { msg += `${i+1}. ${it.p.name} x${it.qty} (${rp(priceOf(it.p) * it.qty)})\n`; });
   msg += `\nEstimasi total: ${rp(total)}\n\nNama: ${buyer.nama}\nAlamat: ${buyer.alamat || '-'}\n\nMohon konfirmasi ketersediaan, harga, dan ongkos kirim. Terima kasih 🙏`;
 
+  if(estTeks) msg += `\n\nPerkiraan sampai: ${estTeks}`;
   if(pre) msg += '\n\n📌 Pesanan ini dikirim saat toko tutup (pre-order). Mohon diproses saat toko buka.';
 
-  logOrder(items, buyer, pre);
+  logOrder(items, buyer, pre, idPes);
+  simpanPesananku(idPes, buyer.hp);
   TRK.ev('co', '1');
   const w = window.open(waLink(msg), '_blank', 'noopener');
   if(!w) location.href = waLink(msg);
 
   cart = {}; saveCart(); closeCart();
-  toast(pre ? 'Pre-order terkirim, akan diproses saat toko buka 🛒' : 'Pesanan terkirim, keranjang dikosongkan 🛒');
+  tampilNoPesanan(idPes, pre ? '' : estTeks);
 });
+
+
+
+/* Estimasi tiba: waktu pesan + menit, dibulatkan ke atas kelipatan 30 menit; tampil sebagai rentang +/- 30 menit lengkap dengan tanggal (WIB). */
+function hitungEstimasi(menit){ const b = 1800000; return new Date(Math.ceil((Date.now() + Math.max(10, Number(menit) || 180) * 60000) / b) * b); }
+function teksEstimasi(t){
+  t = new Date(t); if(isNaN(t)) return '';
+  const z = { timeZone:'Asia/Jakarta' };
+  const tgl = t.toLocaleDateString('id-ID', Object.assign({ weekday:'long', day:'numeric', month:'long', year:'numeric' }, z));
+  const jam = x => new Date(x).toLocaleTimeString('id-ID', Object.assign({ hour:'2-digit', minute:'2-digit', hourCycle:'h23' }, z)).replace(':', '.');
+  return tgl + ', sekitar ' + jam(t.getTime() - 1800000) + '–' + jam(t.getTime() + 1800000) + ' WIB';
+}
+
+/* ================= Lacak pesanan ================= */
+const NO_KUNCI = 'kdmp_pesananku_v1';
+const NO_HURUF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function idPesananBaru(){   // KD-yymmdd-XXXXX (tanggal WIB); server memakainya bila belum terpakai
+  const w = new Date(Date.now() + 7 * 3600000).toISOString();
+  const a = new Uint8Array(5);
+  try { crypto.getRandomValues(a); } catch(e){ for(let i = 0; i < 5; i++) a[i] = Math.floor(Math.random() * 256); }
+  return 'KD-' + w.slice(2, 4) + w.slice(5, 7) + w.slice(8, 10) + '-' + Array.from(a, n => NO_HURUF[n % NO_HURUF.length]).join('');
+}
+const hp4 = hp => String(hp || '').replace(/\D/g, '').slice(-4);
+function pesananku(){ try { const l = JSON.parse(localStorage.getItem(NO_KUNCI) || '[]'); return Array.isArray(l) ? l : []; } catch(e){ return []; } }
+function simpanPesananku(id, hp){
+  try {
+    const l = pesananku().filter(x => x.id !== id); l.unshift({ id, hp: hp4(hp), t: Date.now() });
+    localStorage.setItem(NO_KUNCI, JSON.stringify(l.slice(0, 6)));
+  } catch(e){}
+  renderChipsLacak();
+}
+function renderChipsLacak(){
+  const l = pesananku(), box = $('lcChips');
+  box.hidden = !l.length;
+  box.innerHTML = l.length ? 'Pesanan saya: ' + l.map(x => `<button type="button" data-id="${esc(x.id)}" data-hp="${esc(x.hp)}">${esc(x.id)}</button>`).join('') : '';
+}
+const STATUS_INFO = {
+  Baru: 'Pesanan diterima dan menunggu konfirmasi dari agen.',
+  Diproses: 'Pesanan sedang disiapkan.',
+  Dikirim: 'Pesanan sedang dalam pengiriman.',
+  Selesai: 'Pesanan sudah selesai. Terima kasih sudah berbelanja 🙏',
+  Batal: 'Pesanan ini dibatalkan. Hubungi agen bila ada pertanyaan.'
+};
+async function lacak(id, hp){
+  const out = $('lcOut'); id = String(id || '').trim().toUpperCase();
+  if(id.length < 8){ out.innerHTML = '<p class="lc-err">Masukkan nomor pesanan dengan benar, contoh: KD-261202-AB3XZ.</p>'; return; }
+  $('lcBtn').disabled = true; out.innerHTML = '<p class="hint">Mencari pesanan…</p>';
+  try {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 20000);
+    const r = await fetch(API_URL + '?action=lacak&id=' + encodeURIComponent(id) + '&hp=' + encodeURIComponent(hp4(hp)), { signal: ac.signal });
+    const d = JSON.parse(await r.text()); clearTimeout(tm);
+    if(!d.ok){ out.innerHTML = '<p class="lc-err">' + esc(d.error || 'Pesanan tidak ditemukan.') + '</p>'; return; }
+    simpanPesananku(d.id, hp);
+    const batal = d.status === 'Batal', idx = d.urut.indexOf(d.status);
+    const fmtW = iso => { const t = new Date(iso); return isNaN(t) ? '' : t.toLocaleString('id-ID', { timeZone:'Asia/Jakarta', day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }) + ' WIB'; };
+    const diubah = d.diubah ? fmtW(d.diubah) : '';
+    let estHtml = '';
+    if(d.status !== 'Selesai' && d.status !== 'Batal'){
+      if(d.estimasi){
+        const lewat = new Date(d.estimasi).getTime() + 1800000 < Date.now();
+        estHtml = `<div class="lc-est${lewat ? ' lewat' : ''}"><small>Estimasi sampai</small><b>${esc(teksEstimasi(d.estimasi))}</b>${lewat ? '<span>Sudah melewati estimasi. Silakan hubungi agen untuk kabar terbaru.</span>' : ''}</div>`;
+      } else if(d.jenis === 'Pre-order'){
+        estHtml = '<div class="lc-est"><small>Estimasi sampai</small><b>Akan dikonfirmasi saat toko buka</b></div>';
+      }
+    }
+    const tgl = new Date(d.waktu), ts = isNaN(tgl) ? '' : tgl.toLocaleString('id-ID', { timeZone:'Asia/Jakarta', day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit' }) + ' WIB';
+    out.innerHTML = `<div class="lc-res">
+      <div class="lc-head"><b>${esc(d.id)}</b><span class="lc-st ${esc(d.status)}">${esc(d.status)}</span></div>
+      ${batal ? '' : `<div class="lc-steps">${d.urut.map((u, i) => `<div class="${i <= idx ? 'on' : ''}">${esc(u)}</div>`).join('')}</div>`}
+      <p class="lc-msg">${esc(STATUS_INFO[d.status] || '')}${d.jenis === 'Pre-order' ? ' <i>(Pre-order)</i>' : ''}</p>
+      ${diubah ? `<p class="lc-meta" style="margin:-.4rem 0 .8rem">Status “${esc(d.status)}” sejak ${esc(diubah)}</p>` : ''}
+      ${estHtml}
+      <ul class="lc-items">${d.items.map(it => `<li><span>${esc(it.nama)} × ${esc(it.qty)}</span><span>${rp(it.subtotal)}</span></li>`).join('')}</ul>
+      <div class="lc-tot"><span>Total</span><span>${rp(d.total)}</span></div>
+      <p class="lc-meta">${ts ? 'Dipesan ' + esc(ts) : ''}${d.warung ? ' · ' + esc(d.warung) : ''}${d.agen ? ' · Agen ' + esc(d.agen) : ''}</p>
+      <p style="margin-top:.8rem"><button class="btn ghost" type="button" id="lcRef">↻ Perbarui status</button></p>
+    </div>`;
+    $('lcRef').addEventListener('click', () => lacak(d.id, hp));
+  } catch(e){ out.innerHTML = '<p class="lc-err">Tidak bisa terhubung. Periksa internet Anda lalu coba lagi.</p>'; }
+  finally { $('lcBtn').disabled = false; }
+}
+$('lcForm').addEventListener('submit', e => { e.preventDefault(); lacak($('lcId').value, $('lcHp').value); });
+$('lcChips').addEventListener('click', e => { const b = e.target.closest('button[data-id]'); if(!b) return; $('lcId').value = b.dataset.id; $('lcHp').value = b.dataset.hp; lacak(b.dataset.id, b.dataset.hp); });
+function bukaLacak(id, hp){
+  $('lcId').value = id || ''; $('lcHp').value = hp || '';
+  $('lacak').scrollIntoView({ behavior:'smooth', block:'start' });
+  if(id) lacak(id, hp);
+}
+(function(){ const q = new URLSearchParams(location.search).get('lacak'); renderChipsLacak(); if(q) setTimeout(() => bukaLacak(q.toUpperCase(), (pesananku().find(x => x.id === q.toUpperCase()) || {}).hp), 600); })();
+function tampilNoPesanan(id, est){
+  $('noId').textContent = id;
+  $('noEst').hidden = !est; $('noEst').innerHTML = est ? 'Perkiraan sampai:<br><b>' + esc(est) + '</b>' : '';
+  const ov = $('noOverlay'), md = $('noModal');
+  const tutup = () => { ov.classList.remove('open'); md.classList.remove('open'); };
+  ov.classList.add('open'); md.classList.add('open');
+  ov.onclick = tutup; $('noTutup').onclick = e => { e.preventDefault(); tutup(); };
+  $('noCopy').onclick = async () => { try { await navigator.clipboard.writeText(id); toast('Nomor pesanan disalin'); } catch(e){ toast('Tekan lama nomor untuk menyalin'); } };
+  $('noLacak').onclick = () => { tutup(); bukaLacak(id, (pesananku().find(x => x.id === id) || {}).hp); };
+}
 
 /* ================= Toast ================= */
 let toastTimer;
