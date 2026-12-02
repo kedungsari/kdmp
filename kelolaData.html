@@ -187,7 +187,7 @@ const SKEMA = {
   Mitra: {
     judul:'Mitra Kuliner', satuan:'warung',
     note:'Warung/restoran mitra untuk halaman Kuliner (kuliner.html). Menu warung diisi di tab Produk: pada kolom "Dijual oleh" pilih warung ini. Bagi hasil dan ongkir hanya dipakai di rekap koperasi; pembeli hanya melihat ongkir.',
-    kunci:'kode', urutNum:true, tabel:['urutan','kode','nama','jamBuka','jamTutup','mode','bagiHasil','ongkir','estimasi','aktif'],
+    kunci:'kode', urutNum:true, tabel:['urutan','kode','nama','jamBuka','jamTutup','mode','bagiHasil','ongkir','aktif'],
     fields:[
       { name:'urutan', label:'Urutan tampil', type:'number', hint:'Angka kecil tampil lebih dulu.' },
       { name:'kode', label:'Kode warung', req:1, hint:'Huruf kecil/angka tanpa spasi, mis. bu-sri. Jangan diubah bila sudah ada menu atau pesanan: keduanya terkait dengan kode ini.' },
@@ -201,7 +201,6 @@ const SKEMA = {
       { name:'jamTutup', label:'Jam tutup (WIB)', hint:'Format JJ:MM, mis. 20:00. Boleh lewat tengah malam (mis. buka 18:00, tutup 02:00).' },
       { name:'bagiHasil', label:'Bagi hasil koperasi (%)', type:'number', hint:'Persen dari harga makanan (di luar ongkir) untuk koperasi. Berlaku untuk pesanan baru; pesanan lama tetap memakai persen saat itu.' },
       { name:'ongkir', label:'Ongkos kirim (Rp)', type:'number', hint:'Satu tarif per pesanan, dibayar pembeli. 0 = gratis ongkir.' },
-      { name:'estimasi', label:'Estimasi sampai (menit)', type:'number', hint:'Perkiraan lama pesanan sampai ke pembeli, dihitung dari waktu pesan. Kosong = 45 menit. Tampil sebagai rentang ±30 menit di Lacak Pesanan.' },
       { name:'aktif', label:'Tampil / aktif', type:'check' }
     ]
   },
