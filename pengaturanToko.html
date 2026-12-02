@@ -166,10 +166,6 @@ button{font-family:inherit}
     <label class="chk"><input type="checkbox" id="jam24"> Buka 24 jam pada hari yang dipilih</label>
     <p class="h">Jam tutup lebih awal dari jam buka dianggap lewat tengah malam (mis. 20.00–02.00).</p>
 
-    <h3>Estimasi pesanan sampai</h3>
-    <p class="note">Perkiraan lama pesanan toko sampai ke pembeli, dihitung dari waktu pesan. Tampil di Lacak Pesanan dan di jendela setelah checkout sebagai rentang waktu (±30 menit). Pesanan pre-order tidak diberi estimasi. Estimasi warung kuliner diatur per warung di Kelola Data, tab Mitra Kuliner.</p>
-    <div class="field"><label class="l" for="estJam">Estimasi sampai (jam)</label><input type="number" id="estJam" min="0.25" max="72" step="0.25" inputmode="decimal" style="max-width:140px"></div>
-
     <h3>Saat toko tutup</h3>
     <label class="opt"><input type="radio" name="aturan" value="kunci"><div><b>Dikunci (hanya melihat)</b><span>Pembeli bisa melihat produk dan mengisi keranjang, tetapi tombol checkout tidak aktif.</span></div></label>
     <label class="opt"><input type="radio" name="aturan" value="preorder"><div><b>Boleh pre-order lewat WhatsApp</b><span>Checkout tetap jalan dan berlabel pre-order. Pesan WhatsApp ke agen memuat catatan untuk diproses saat toko buka.</span></div></label>
@@ -299,7 +295,6 @@ function isiForm(){
   $('jamBuka').value = S.jamBuka; $('jamTutup').value = S.jamTutup; $('jam24').checked = !!S.jam24;
   document.querySelectorAll('input[name=aturan]').forEach(r => { r.checked = r.value === S.aturan; });
   $('pesanKunci').value = S.pesanKunci; $('pesanPreorder').value = S.pesanPreorder;
-  $('estJam').value = (S.estimasiToko || 180) / 60;
   cekJam24(); preview();
 }
 function cekJam24(){ const x = $('jam24').checked; $('jamBuka').disabled = x; $('jamTutup').disabled = x; }
@@ -308,8 +303,7 @@ function formJadwal(){
     hari: Array.from(document.querySelectorAll('#days input:checked')).map(i => +i.value),
     jamBuka: $('jamBuka').value, jamTutup: $('jamTutup').value, jam24: $('jam24').checked,
     aturan: (document.querySelector('input[name=aturan]:checked') || {}).value || 'kunci',
-    pesanKunci: $('pesanKunci').value, pesanPreorder: $('pesanPreorder').value,
-    estimasiToko: Math.round((parseFloat($('estJam').value) || 0) * 60)
+    pesanKunci: $('pesanKunci').value, pesanPreorder: $('pesanPreorder').value
   };
 }
 function preview(){
@@ -374,7 +368,6 @@ $('fJadwal').addEventListener('submit', async e => {
   if(!f.hari.length){ m.textContent = 'Pilih minimal satu hari buka.'; return; }
   if(!f.jam24 && (!f.jamBuka || !f.jamTutup)){ m.textContent = 'Isi jam buka dan jam tutup.'; return; }
   if(!f.jam24 && f.jamBuka === f.jamTutup){ m.textContent = 'Jam buka dan jam tutup tidak boleh sama. Pilih "Buka 24 jam" bila buka sepanjang hari.'; return; }
-  if(f.estimasiToko < 15 || f.estimasiToko > 4320){ m.textContent = 'Estimasi harus antara 15 menit (0,25 jam) dan 72 jam.'; return; }
   if(!f.pesanKunci.trim() || !f.pesanPreorder.trim()){ m.textContent = 'Kedua pesan tidak boleh kosong.'; return; }
   if(f.jam24){ delete f.jamBuka; delete f.jamTutup; }
   m.className = 'msg'; m.textContent = 'Menyimpan…'; $('saveBtn').disabled = true;
