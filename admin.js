@@ -27,7 +27,7 @@
    ===================================================================== */
 (function () {
   'use strict';
-  var API_URL = 'https://script.google.com/macros/s/AKfycbyCjlXIpOpMmoiOepZurjz_tpcrde8WOpuj7ymIgcTDbycg9KNMNQ649ef_Myyy2X9T/exec';
+  var API_URL = 'https://script.google.com/macros/s/AKfycbyHnO6SbQh69JJ4KxIffpnw00Cz-3Y50m4OJUhLoMkzDey4ilotZrwGE__bw1aafCMw/exec';
   var KEY = 'kdmp_admin_token';
   var K_ACT = 'kdmp_admin_act';     // waktu aktivitas terakhir pengguna
   var K_BEAT = 'kdmp_admin_beat';   // waktu terakhir halaman admin masih terbuka
@@ -139,6 +139,10 @@
     return d && d.ok === false && (d.code === 'AUTH' || d.error === 'Kata sandi salah.');
   }
   function handle(d, opt) {
+    if (d && d.needAktivasi) {   // lisensi belum aktif: arahkan ke halaman aktivasi
+      location.replace('setupDeploy.html');
+      throw new Error(d.error || 'Sistem belum diaktifkan.');
+    }
     if (isAuthFail(d)) {
       clear();
       if (!(opt && opt.stay)) toDashboard(true);
