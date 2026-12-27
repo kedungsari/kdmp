@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Peta Pengiriman — KDMP Kalurahan Kedungsari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{
+  --bg:#F7F5EE; --paper:#fff; --ink:#1F2A2E; --ink-soft:#5B676B;
+  --teal:#0E5A6E; --teal-dark:#0A4252; --gold:#E8A81C; --red:#B5382A; --green:#2E7D32; --amber:#B4640B;
+  --line:rgba(14,90,110,.14); --shadow:0 14px 34px -18px rgba(14,90,110,.35);
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+  --font-display:'Fraunces',Georgia,serif; --font-body:'Work Sans','Segoe UI',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:var(--font-body);background:var(--bg);color:var(--ink);line-height:1.45;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{position:relative;z-index:1500;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);flex-shrink:0}
+.top .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px}
+.brand strong{display:block;font-family:var(--font-display);color:var(--teal);font-size:1.15rem;line-height:1.15}
+.brand p{font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.top-actions{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:100px;padding:9px 16px;font:inherit;font-weight:700;font-size:.84rem;cursor:pointer;background:var(--teal);color:#fff;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn.sm{padding:6px 12px;font-size:.78rem}
+.btn:disabled{background:#c9cfd1;color:#6b7478;cursor:not-allowed}
+.main{flex:1;min-height:0;display:flex}
+#map{flex:1;min-width:0;background:#dfe7e3}
+.side{width:340px;max-width:42vw;overflow-y:auto;background:var(--paper);border-left:1px solid var(--line);padding:12px 14px 40px}
+.sec{margin-bottom:1rem}
+.sec h2{font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:.4rem;display:flex;justify-content:space-between;align-items:center}
+.tog{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:.86rem;cursor:pointer}
+.tog input{width:17px;height:17px;accent-color:var(--teal);flex-shrink:0}
+.tog .sw{width:14px;height:14px;border-radius:50%;background:var(--c,#64748b);box-shadow:0 0 0 2px #fff,0 0 0 3px #94a3b8;flex-shrink:0}
+.tog .n{margin-left:auto;color:var(--ink-soft);font-size:.74rem;text-align:right}
+.tog small{display:block;color:var(--ink-soft);font-size:.72rem}
+.row2{display:flex;gap:6px;flex-wrap:wrap;margin-top:.4rem}
+.lst{list-style:none}
+.lst li{border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;margin-bottom:6px;font-size:.84rem}
+.lst li b{display:block}.lst li small{color:var(--ink-soft);font-size:.74rem;display:block}
+.lst select{margin-top:5px;width:100%;padding:6px 8px;border-radius:8px;border:1.5px solid var(--line);font:inherit;font-size:.82rem;background:#fff}
+.hint{font-size:.76rem;color:var(--ink-soft)}
+.msg{font-size:.82rem;min-height:1.2em}.msg.err{color:var(--red)}
+/* pin */
+.kr-pin{display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer}
+.kr-pin i{width:28px;height:28px;border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 1px 6px rgba(15,23,42,.5);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.kr-pin span{background:#fff;border:1px solid #cbd5e1;border-left:4px solid var(--c);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;box-shadow:0 1px 3px rgba(15,23,42,.25)}
+.kr-pin.jeda i{border-color:#f59e0b}.kr-pin.basi i{opacity:.5}.kr-pin.basi span{color:#64748b}
+.od-pin b{display:flex;width:26px;height:26px;border-radius:7px;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;background:var(--c,#64748b);border:2.5px solid #fff;box-shadow:0 2px 8px rgba(15,23,42,.45);cursor:pointer}
+.od-pin.st-Baru b{outline:2px dashed #94a3b8;outline-offset:1px}
+.od-pin.st-Dikirim b{animation:kr 1.6s ease-out infinite}.od-pin.st-Selesai b{opacity:.72}
+@keyframes kr{0%{box-shadow:0 0 0 0 var(--c),0 2px 8px rgba(15,23,42,.45)}100%{box-shadow:0 0 0 12px transparent,0 2px 8px rgba(15,23,42,.45)}}
+.leaflet-tooltip.od-lbl{background:#fff;border:0;border-left:4px solid var(--c,#64748b);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;color:#0f172a;box-shadow:0 1px 4px rgba(15,23,42,.35)}
+.leaflet-tooltip.od-lbl:before{display:none}
+.ov{position:fixed;inset:0;background:rgba(20,30,34,.5);z-index:2000;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.ov.open{display:flex}
+.dlg{background:var(--paper);border-radius:var(--r-lg);box-shadow:0 30px 60px -20px rgba(0,0,0,.4);width:min(440px,100%);padding:1.2rem 1.3rem 1.1rem;max-height:92vh;overflow-y:auto}
+.dlg h3{font-family:var(--font-display);color:var(--teal);font-size:1.2rem;margin-bottom:.5rem}
+.dlg p{font-size:.88rem;margin:.25rem 0}
+.dlg select{width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid var(--line);font:inherit;background:#fff;margin:.3rem 0}
+.dlg img{max-width:100%;border-radius:10px;border:1px solid var(--line);margin-top:6px}
+.foot{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.8rem;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);background:var(--teal-dark);color:#fff;padding:11px 20px;border-radius:100px;font-size:.86rem;font-weight:600;opacity:0;transition:all .3s;z-index:3000;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:820px){.main{flex-direction:column}#map{flex:none;height:56vh}.side{width:100%;max-width:none;border-left:0;border-top:1px solid var(--line);flex:1}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="brand"><strong>Peta Pengiriman</strong><p>KDMP Kalurahan Kedungsari</p></div>
+    <div class="top-actions">
+      <span class="hint" id="segar"></span>
+      <button class="btn ghost sm" id="reloadBtn" type="button">↻ Perbarui</button>
+      <a class="btn ghost sm" href="kelolaPesanan.html">🧾 Kelola Pesanan</a>
+      <a class="btn ghost sm" href="dashboard.html">← Dashboard</a>
+    </div>
+  </div>
+</header>
+<div class="main">
+  <div id="map" aria-label="Peta pengiriman"></div>
+  <aside class="side" aria-label="Filter dan daftar">
+    <p class="msg" id="msg" role="status"></p>
+    <section class="sec"><h2>Kurir</h2><div id="fKurir"></div></section>
+    <section class="sec"><h2>Status pesanan</h2><div id="fStatus"></div>
+      <label class="tog"><input type="checkbox" id="fNama" checked>Tampilkan nama di pin</label>
+      <div class="row2"><button class="btn ghost sm" id="bSemua" type="button">Semua</button><button class="btn ghost sm" id="bKosong" type="button">Kosongkan</button><button class="btn ghost sm" id="bPas" type="button">Pas ke peta</button></div>
+    </section>
+    <section class="sec"><h2>Perlu kurir <span class="hint" id="nPerlu"></span></h2><ul class="lst" id="perlu"></ul></section>
+    <section class="sec"><h2>Tanpa titik rumah <span class="hint" id="nTanpa"></span></h2><p class="hint" style="margin-bottom:.4rem">Belum bisa ditampilkan di peta. Titik rumah terisi bila pembeli membagikan lokasi atau kurir menandainya.</p><ul class="lst" id="tanpa"></ul></section>
+  </aside>
+</div>
+
+<div class="ov" id="detOv"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="detT"><h3 id="detT">Pesanan</h3><div id="detB"></div><div class="foot"><button class="btn ghost" id="detX" type="button">Tutup</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="admin.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+let toastTimer; function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
+const WARNA = ['#2563eb', '#dc2626', '#16a34a', '#9333ea', '#ea580c', '#0891b2', '#db2777', '#65a30d', '#b45309', '#475569'];
+const STATUS = ['Baru', 'Diproses', 'Dikirim', 'Selesai'];
+const F = { off:{}, st:{ Baru:1, Diproses:1, Dikirim:1, Selesai:1 }, nama:true };
+let D = null, map, lyr = null, pertama = true, tutupAuth = false;
+const warna = kode => { const i = D ? D.semua.map(k => k.kode).sort().indexOf(kode) : -1; return i < 0 ? '#64748b' : WARNA[i % WARNA.length]; };
+const namaKurir = kode => { const k = D && D.semua.find(x => x.kode === kode); return k ? k.nama : (kode || ''); };
+const pendek = n => String(n || '').trim().split(/\s+/)[0] || '?';
+function fmtUmur(s){ return s < 60 ? s + ' dtk lalu' : s < 3600 ? Math.round(s / 60) + ' mnt lalu' : Math.round(s / 3600) + ' jam lalu'; }
+
+function bangunPeta(){
+  map = L.map('map', { zoomControl:true }).setView([-7.8685, 110.185], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
+}
+async function muat(diam){
+  if(!diam) $('msg').textContent = 'Memuat…';
+  try {
+    const d = await Admin.get({ action:'petaKurir' });
+    D = d; $('msg').textContent = ''; $('segar').textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    gambarFilter(); gambar();
+  } catch(e){ if(!e.auth){ $('msg').className = 'msg err'; $('msg').textContent = e.message; } }
+}
+function tampilPesanan(o){ return F.st[o.status] && (!o.kurir || !F.off[o.kurir]); }
+function gambarFilter(){
+  const per = {}; D.pesanan.forEach(o => { if(o.kurir && o.status !== 'Selesai') per[o.kurir] = (per[o.kurir] || 0) + 1; });
+  const h = D.semua.filter(k => k.aktif || per[k.kode]).map(k => {
+    const kk = D.kurir.find(x => x.kode === k.kode), p = kk && kk.pos;
+    const ket = !kk || !kk.bagikan ? 'tidak membagikan posisi' : kk.bagikan.jeda ? 'istirahat' : p ? (p.umur * 1000 > D.basiDetik * 1000 ? 'sinyal lama · ' + fmtUmur(p.umur) : 'posisi ' + fmtUmur(p.umur)) : 'menunggu sinyal GPS';
+    return `<label class="tog" style="--c:${warna(k.kode)}"><input type="checkbox" data-kur="${esc(k.kode)}" ${F.off[k.kode] ? '' : 'checked'}><span class="sw"></span><span>${esc(k.nama)}<small>${esc(ket)}</small></span><span class="n">${per[k.kode] || 0} tugas</span></label>`;
+  }).join('') || '<p class="hint">Belum ada kurir. Tambahkan di Akses Agen &amp; Admin.</p>';
+  if($('fKurir').getAttribute('data-h') !== h){ $('fKurir').innerHTML = h; $('fKurir').setAttribute('data-h', h); }
+  const hs = STATUS.map(s => `<label class="tog"><input type="checkbox" data-st="${s}" ${F.st[s] ? 'checked' : ''}>${s === 'Selesai' ? 'Selesai (24 jam)' : s}<span class="n">${D.pesanan.filter(o => o.status === s).length}</span></label>`).join('');
+  if($('fStatus').getAttribute('data-h') !== hs){ $('fStatus').innerHTML = hs; $('fStatus').setAttribute('data-h', hs); }
+  const opsi = o => '<option value="">— pilih kurir —</option>' + D.semua.filter(k => k.aktif).map(k => `<option value="${esc(k.kode)}"${k.kode === o.kurir ? ' selected' : ''}>${esc(k.nama)}</option>`).join('');
+  const kartu = o => `<li><b>${esc(o.buyerNama)}</b><small>${esc(o.id)} · ${esc(o.status)}${o.buyerAlamat ? ' · ' + esc(o.buyerAlamat) : ''}</small><select data-assign="${esc(o.id)}" aria-label="Pilih kurir">${opsi(o)}</select></li>`;
+  const perlu = D.pesanan.filter(o => !o.kurir && (o.status === 'Baru' || o.status === 'Diproses' || o.status === 'Dikirim'));
+  $('nPerlu').textContent = perlu.length ? '(' + perlu.length + ')' : ''; $('perlu').innerHTML = perlu.map(kartu).join('') || '<li class="hint">Semua pesanan aktif sudah punya kurir.</li>';
+  const tanpa = D.pesanan.filter(o => o.lat == null && o.status !== 'Selesai');
+  $('nTanpa').textContent = tanpa.length ? '(' + tanpa.length + ')' : ''; $('tanpa').innerHTML = tanpa.map(o => `<li><b>${esc(o.buyerNama)}</b><small>${esc(o.id)} · ${esc(o.status)}${o.kurir ? ' · ' + esc(namaKurir(o.kurir)) : ''}${o.buyerAlamat ? '<br>' + esc(o.buyerAlamat) : ''}</small></li>`).join('') || '<li class="hint">Semua pesanan aktif punya titik rumah.</li>';
+}
+function gambar(){
+  if(lyr) map.removeLayer(lyr);
+  lyr = L.layerGroup(); const pts = [];
+  const urut = D.pesanan.slice().sort((a, b) => a.waktu < b.waktu ? -1 : 1);
+  urut.forEach((o, i) => {
+    if(o.lat == null || !tampilPesanan(o)) return;
+    const c = o.kurir ? warna(o.kurir) : '#64748b';
+    const mk = L.marker([o.lat, o.lon], { icon:L.divIcon({ className:'od-pin st-' + o.status, html:'<b style="--c:' + c + '">' + (o.status === 'Selesai' ? '✓' : (i + 1)) + '</b>', iconSize:[26, 26], iconAnchor:[13, 13] }), zIndexOffset:300, title:o.buyerNama + ' · ' + o.status + (o.kurir ? ' · ' + namaKurir(o.kurir) : ' · belum ada kurir'), keyboard:false });
+    if(F.nama) mk.bindTooltip(esc(pendek(o.buyerNama)), { permanent:true, direction:'right', offset:[14, 0], className:'od-lbl', opacity:1 });
+    mk.on('click', () => detail(o)); lyr.addLayer(mk); pts.push([o.lat, o.lon]);
+  });
+  D.kurir.forEach(k => {
+    if(!k.pos || F.off[k.kode]) return;
+    const basi = k.pos.umur * 1000 > D.basiDetik * 1000, jeda = k.pos.jeda;
+    const mk = L.marker([k.pos.lat, k.pos.lon], { icon:L.divIcon({ className:'kr-pin' + (jeda ? ' jeda' : '') + (basi ? ' basi' : ''), html:'<i style="--c:' + warna(k.kode) + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 22c0-5 3.6-8 8.5-8s8.5 3 8.5 8z"/></svg></i><span style="--c:' + warna(k.kode) + '">' + esc(k.nama) + (jeda ? ' · istirahat' : '') + '</span>', iconSize:[28, 28], iconAnchor:[14, 14] }), zIndexOffset:900, keyboard:false });
+    if(k.pos.ak >= 8 && k.pos.ak <= 500) lyr.addLayer(L.circle([k.pos.lat, k.pos.lon], { radius:k.pos.ak, color:warna(k.kode), weight:1, fillColor:warna(k.kode), fillOpacity:basi ? .04 : .12, interactive:false }));
+    lyr.addLayer(mk); pts.push([k.pos.lat, k.pos.lon]);
+  });
+  lyr.addTo(map);
+  if(pertama && pts.length){ pertama = false; map.fitBounds(pts, { padding:[40, 40], maxZoom:17 }); }
+}
+function detail(o){
+  $('detT').textContent = o.buyerNama;
+  const opsi = '<option value="">— belum ada kurir —</option>' + D.semua.filter(k => k.aktif || k.kode === o.kurir).map(k => `<option value="${esc(k.kode)}"${k.kode === o.kurir ? ' selected' : ''}>${esc(k.nama)}</option>`).join('');
+  const bisaUbah = o.status !== 'Selesai' && o.status !== 'Batal';
+  $('detB').innerHTML = `<p><b>${esc(o.id)}</b> · ${esc(o.status)}</p><p>📌 ${esc(o.buyerAlamat || '(alamat kosong)')}</p><p>Total tagihan: <b>${esc(rp(o.total))}</b></p><p>Agen: ${esc(o.agenNama || '-')}</p>
+    <label class="hint" for="detKur">Kurir pengantar</label><select id="detKur" ${bisaUbah ? '' : 'disabled'}>${opsi}</select>
+    ${o.lat != null ? `<p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${o.lat},${o.lon}">🧭 Buka di Google Maps</a></p>` : ''}
+    ${o.foto ? `<p><button class="btn ghost sm" id="detFoto" type="button">📷 Lihat ${o.foto} foto bukti</button></p><div id="detImg"></div>` : ''}`;
+  $('detKur').onchange = () => tugaskan(o.id, $('detKur').value);
+  if($('detFoto')) $('detFoto').onclick = async () => { $('detImg').innerHTML = '<p class="hint">Memuat…</p>'; let h = ''; for(let i = 0; i < o.foto; i++){ try { const d = await Admin.get({ action:'fotoBukti', id:o.id, i }); h += `<img alt="Foto bukti ${i + 1}" src="data:${esc(d.mime)};base64,${esc(d.b64)}">`; } catch(e){ if(e.auth) return; h += '<p class="msg err">' + esc(e.message) + '</p>'; } } $('detImg').innerHTML = h; };
+  $('detOv').classList.add('open');
+}
+async function tugaskan(id, kurir){
+  try { await Admin.post({ action:'tugaskanKurir', id, kurir }); toast(kurir ? 'Kurir ditugaskan ✔' : 'Kurir dilepas'); $('detOv').classList.remove('open'); muat(true); }
+  catch(e){ if(!e.auth) toast(e.message); muat(true); }
+}
+$('detX').onclick = () => $('detOv').classList.remove('open');
+document.addEventListener('keydown', e => { if(e.key === 'Escape') $('detOv').classList.remove('open'); });
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.dataset.kur){ t.checked ? delete F.off[t.dataset.kur] : (F.off[t.dataset.kur] = 1); gambar(); }
+  else if(t.dataset.st){ F.st[t.dataset.st] = t.checked ? 1 : 0; gambar(); }
+  else if(t.id === 'fNama'){ F.nama = t.checked; gambar(); }
+  else if(t.dataset.assign){ tugaskan(t.dataset.assign, t.value); }
+});
+$('bSemua').onclick = () => { F.off = {}; STATUS.forEach(s => F.st[s] = 1); gambarFilter(); gambar(); };
+$('bKosong').onclick = () => { D.semua.forEach(k => F.off[k.kode] = 1); gambarFilter(); gambar(); };
+$('bPas').onclick = () => { pertama = true; gambar(); };
+$('reloadBtn').onclick = () => muat(false);
+setInterval(() => { if(!document.hidden) muat(true); }, 20000);
+if(Admin.guardIzin('pesanan')){ bangunPeta(); muat(false); }
+</script>
+</body>
+</html>

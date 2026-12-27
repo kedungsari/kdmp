@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Kurir — KDMP Kalurahan Kedungsari</title>
+<meta name="theme-color" content="#0E5A6E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F5EE; --paper:#fff; --ink:#1F2A2E; --ink-soft:#5B676B;
+  --teal:#0E5A6E; --teal-dark:#0A4252; --gold:#E8A81C; --red:#B5382A; --green:#2E7D32; --amber:#B4640B;
+  --line:rgba(14,90,110,.14); --shadow:0 14px 34px -18px rgba(14,90,110,.35);
+  --r-lg:22px; --r-md:14px; --r-sm:10px;
+  --font-display:'Fraunces',Georgia,serif; --font-body:'Work Sans','Segoe UI',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font-body);background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;padding-bottom:10px}
+.brand strong{display:block;font-family:var(--font-display);color:var(--teal);font-size:1.15rem;line-height:1.15}
+.brand p{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:100px;padding:11px 18px;font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;background:var(--teal);color:#fff;text-decoration:none;min-height:44px}
+.btn:disabled{background:#c9cfd1;color:#6b7478;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--teal-dark);border:1.5px solid var(--teal)}
+.btn.ok{background:var(--green)}
+.btn.warn{background:var(--amber)}
+.btn.sm{padding:8px 14px;font-size:.82rem;min-height:38px}
+.btn.block{width:100%}
+.app{padding-top:14px;padding-bottom:70px}
+.card{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow);padding:1rem 1.05rem;margin-bottom:.9rem}
+.card h2{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:.5rem}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;padding:4px 12px;border-radius:999px;background:#ECEFF0;color:var(--ink-soft)}
+.pill i{width:9px;height:9px;border-radius:50%;background:#94a3b8;display:inline-block}
+.pill.on{background:#E3F2E4;color:var(--green)}.pill.on i{background:var(--green);animation:kp 1.6s infinite}
+.pill.jeda{background:#FBF3DC;color:var(--amber)}.pill.jeda i{background:var(--gold)}
+@keyframes kp{0%,100%{opacity:1}50%{opacity:.3}}
+.acts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.7rem}
+.hint{font-size:.78rem;color:var(--ink-soft);margin-top:.5rem}
+.msg{font-size:.85rem;min-height:1.2em;margin-top:.4rem}.msg.err{color:var(--red)}
+.ord{border-left:5px solid #94a3b8}
+.ord.st-Diproses{border-left-color:var(--gold)}.ord.st-Dikirim{border-left-color:var(--teal)}.ord.st-Selesai{border-left-color:var(--green);opacity:.8}
+.ord-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.ord-h b{font-size:1.02rem}.ord-h small{display:block;color:var(--ink-soft);font-size:.74rem;font-variant-numeric:tabular-nums}
+.chip{font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;background:#ECEFF0;color:var(--ink-soft);white-space:nowrap}
+.chip.Diproses{background:#FBF3DC;color:var(--amber)}.chip.Dikirim{background:#DCEEF3;color:var(--teal-dark)}.chip.Selesai{background:#E3F2E4;color:var(--green)}
+.alm{margin:.5rem 0;font-size:.92rem}
+.items{font-size:.84rem;color:var(--ink-soft);margin:.3rem 0 .5rem;padding-left:1.1rem}
+.bayar{display:flex;justify-content:space-between;align-items:center;background:#FBF3DC;border-radius:var(--r-sm);padding:.55rem .8rem;font-size:.88rem;margin:.5rem 0}
+.bayar b{font-family:var(--font-display);font-size:1.15rem;color:var(--teal-dark)}
+.empty{padding:1.6rem 1rem;text-align:center;color:var(--ink-soft);font-size:.92rem}
+.ov{position:fixed;inset:0;background:rgba(20,30,34,.5);z-index:200;display:none;align-items:flex-end;justify-content:center;padding:0;overflow-y:auto}
+.ov.open{display:flex}
+.dlg{background:var(--paper);border-radius:var(--r-lg) var(--r-lg) 0 0;width:min(560px,100%);padding:1.2rem 1.1rem 1.4rem}
+.dlg h3{font-family:var(--font-display);color:var(--teal);font-size:1.2rem;margin-bottom:.6rem}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin:.6rem 0}
+.thumb{position:relative;width:92px;height:92px}.thumb img{width:92px;height:92px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.thumb button{position:absolute;top:-7px;right:-7px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:1rem;line-height:1;cursor:pointer}
+.thumb span{position:absolute;left:4px;bottom:4px;background:rgba(15,23,42,.75);color:#fff;font-size:10px;font-weight:700;border-radius:6px;padding:1px 5px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);background:var(--teal-dark);color:#fff;padding:12px 20px;border-radius:100px;font-size:.88rem;font-weight:600;opacity:0;transition:all .3s;z-index:400;pointer-events:none;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <div class="brand"><strong>Kurir</strong><p id="who">KDMP Kalurahan Kedungsari</p></div>
+    <button class="btn ghost sm" id="logoutBtn" type="button">Keluar</button>
+  </div>
+</header>
+
+<main class="wrap app">
+  <section class="card" aria-labelledby="hPos">
+    <h2 id="hPos">Posisi saya di peta</h2>
+    <p><span class="pill" id="posPill"><i></i><span id="posTeks">Tidak dibagikan</span></span></p>
+    <div class="acts" id="posBtns"></div>
+    <p class="msg" id="posMsg" role="status"></p>
+    <p class="hint">Posisi hanya dilihat admin/agen dan pembeli yang pesanannya sedang Anda antar. Biarkan halaman ini terbuka dan layar menyala selama mengantar; kalau layar mati atau halaman ditutup, posisi berhenti terkirim.</p>
+  </section>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:.4rem 0 .6rem">
+    <h2 style="font-size:1rem">Pesanan untuk saya</h2>
+    <button class="btn ghost sm" id="reloadBtn" type="button">↻ Muat ulang</button>
+  </div>
+  <p class="msg" id="listMsg" role="status"></p>
+  <div id="orders"></div>
+</main>
+
+<!-- Selesai antar + foto bukti -->
+<div class="ov" id="selOv">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="selTitle">
+    <h3 id="selTitle">Selesai diantar</h3>
+    <p id="selInfo" style="font-size:.9rem"></p>
+    <div class="field" style="margin-top:.6rem">
+      <label for="fotoIn" style="font-size:.8rem;font-weight:600;color:var(--ink-soft)">Foto bukti (opsional, maksimal 2)</label>
+      <input type="file" id="fotoIn" accept="image/*" capture="environment" style="display:block;margin-top:.3rem;font-size:.88rem">
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <p class="hint">Foto otomatis dikecilkan (±200 KB) dan hanya bisa dilihat admin/agen. Jangan memotret wajah pembeli bila tidak perlu.</p>
+    <p class="msg err" id="selErr" role="alert"></p>
+    <div class="acts">
+      <button class="btn ghost" id="selBatal" type="button">Batal</button>
+      <button class="btn ok" id="selOk" type="button">✔ Tandai selesai</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="admin.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp = n => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+let toastTimer;
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
+function fmtJam(iso){ const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('id-ID', { timeZone:'Asia/Jakarta', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }); }
+function noWa(v){ let d = String(v || '').replace(/\D/g, ''); if(d.startsWith('00')) d = d.slice(2); if(d.startsWith('0')) d = '62' + d.slice(1); else if(d.startsWith('8')) d = '62' + d; return (d.length >= 9 && d.length <= 15) ? d : ''; }
+
+/* ================= Bagikan posisi ================= */
+const BAGI_MS = 30000;            // kirim posisi tiap 30 detik
+const TG = { aktif:false, jeda:false, watch:null, fix:null, timer:null, kirimT:0, lock:null };
+function posUI(){
+  const pill = $('posPill'), t = $('posTeks');
+  pill.className = 'pill' + (TG.aktif ? (TG.jeda ? ' jeda' : ' on') : '');
+  t.textContent = !TG.aktif ? 'Tidak dibagikan' : TG.jeda ? 'Istirahat (posisi tidak dikirim)' : (TG.fix ? 'Posisi dibagikan' : 'Mencari sinyal GPS…');
+  const b = $('posBtns');
+  b.innerHTML = !TG.aktif ? '<button class="btn" id="bMulai" type="button">📍 Mulai bagikan posisi</button>'
+    : TG.jeda ? '<button class="btn" id="bLanjut" type="button">▶ Lanjutkan bagikan posisi</button><button class="btn ghost" id="bSelesaiPos" type="button">Selesai bagikan posisi</button>'
+    : '<button class="btn warn" id="bJeda" type="button">● Istirahat</button><button class="btn ghost" id="bSelesaiPos" type="button">Selesai bagikan posisi</button>';
+  if($('bMulai')) $('bMulai').onclick = mulaiPos;
+  if($('bLanjut')) $('bLanjut').onclick = lanjutPos;
+  if($('bJeda')) $('bJeda').onclick = jedaPos;
+  if($('bSelesaiPos')) $('bSelesaiPos').onclick = selesaiPos;
+}
+function posMsg(t, err){ const m = $('posMsg'); m.textContent = t || ''; m.className = 'msg' + (err ? ' err' : ''); }
+async function kunciLayar(){ try { if(navigator.wakeLock && !TG.lock){ TG.lock = await navigator.wakeLock.request('screen'); TG.lock.addEventListener('release', () => { TG.lock = null; }); } } catch(e){} }
+function lepasLayar(){ try { if(TG.lock){ TG.lock.release(); TG.lock = null; } } catch(e){} }
+document.addEventListener('visibilitychange', () => { if(!document.hidden && TG.aktif && !TG.jeda) kunciLayar(); });
+function mulaiWatch(){
+  if(!navigator.geolocation){ posMsg('Perangkat ini tidak mendukung GPS di browser.', true); return false; }
+  if(TG.watch != null) return true;
+  TG.watch = navigator.geolocation.watchPosition(p => { TG.fix = { lat:p.coords.latitude, lon:p.coords.longitude, ak:p.coords.accuracy }; posUI(); if(!TG.kirimT) kirimPos(); },
+    e => { posMsg(e.code === 1 ? 'Izin lokasi ditolak. Aktifkan izin lokasi untuk situs ini di pengaturan browser.' : 'Sinyal GPS belum didapat. Coba pindah ke tempat terbuka.', true); },
+    { enableHighAccuracy:true, maximumAge:10000, timeout:30000 });
+  TG.timer = setInterval(kirimPos, BAGI_MS);
+  kunciLayar();
+  return true;
+}
+function stopWatch(){ if(TG.watch != null){ navigator.geolocation.clearWatch(TG.watch); TG.watch = null; } clearInterval(TG.timer); TG.timer = null; TG.kirimT = 0; TG.fix = null; lepasLayar(); }
+async function kirimPos(){
+  if(!TG.aktif || TG.jeda || !TG.fix) return;
+  TG.kirimT = Date.now();
+  try { await Admin.post({ action:'kurirPosisi', mode:'kirim', lat:TG.fix.lat, lon:TG.fix.lon, ak:TG.fix.ak }); Admin.hidup(); posMsg(''); }
+  catch(e){ if(!e.auth) posMsg('Posisi belum terkirim: ' + e.message, true); }
+}
+async function mulaiPos(){
+  posMsg(''); if(!mulaiWatch()) return;
+  TG.aktif = true; TG.jeda = false; posUI();
+}
+async function jedaPos(){
+  try { await Admin.post({ action:'kurirPosisi', mode:'jeda' }); TG.jeda = true; stopWatch(); posUI(); posMsg('Istirahat. Posisi tidak dikirim sampai Anda lanjutkan.'); }
+  catch(e){ if(!e.auth) posMsg(e.message, true); }
+}
+async function lanjutPos(){
+  try { await Admin.post({ action:'kurirPosisi', mode:'lanjut' }); TG.jeda = false; if(mulaiWatch()){ posUI(); posMsg(''); } }
+  catch(e){ if(!e.auth) posMsg(e.message, true); }
+}
+async function selesaiPos(){
+  try { await Admin.post({ action:'kurirPosisi', mode:'selesai' }); } catch(e){ if(e.auth) return; }
+  TG.aktif = false; TG.jeda = false; stopWatch(); posUI(); posMsg('Pembagian posisi dihentikan.');
+}
+
+/* ================= Daftar pesanan ================= */
+let ORD = [];
+function rute(o){
+  if(o.lat != null) return 'https://www.google.com/maps/dir/?api=1&destination=' + o.lat + ',' + o.lon + '&travelmode=motorcycle';
+  return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(o.buyerAlamat || o.buyerNama);
+}
+function kartu(o){
+  const wa = noWa(o.buyerHp), tel = String(o.buyerHp || '').replace(/[^\d+]/g, '');
+  const aksi = [];
+  if(o.status === 'Baru') aksi.push('<p class="hint">Menunggu konfirmasi admin. Belum bisa diantar.</p>');
+  if(o.status === 'Diproses') aksi.push(`<button class="btn block" data-act="mulai" data-id="${esc(o.id)}" type="button">🏍️ Mulai antar</button>`);
+  if(o.status === 'Dikirim'){
+    aksi.push(`<button class="btn ok block" data-act="selesai" data-id="${esc(o.id)}" type="button">✔ Selesai diantar</button>`);
+    aksi.push(`<button class="btn ghost sm" data-act="titik" data-id="${esc(o.id)}" type="button">📍 ${o.lat != null ? 'Perbarui' : 'Tandai'} titik rumah (posisi saya)</button>`);
+  }
+  if(o.status !== 'Selesai' && o.status !== 'Baru') aksi.unshift(`<a class="btn ghost sm" target="_blank" rel="noopener" href="${esc(rute(o))}">🧭 Buka rute</a>`);
+  return `<article class="card ord st-${esc(o.status)}">
+    <div class="ord-h"><div><b>${esc(o.buyerNama)}</b><small>${esc(o.id)} · ${esc(fmtJam(o.waktu))}</small></div><span class="chip ${esc(o.status)}">${esc(o.status)}</span></div>
+    <p class="alm">📌 ${esc(o.buyerAlamat || '(alamat belum diisi)')}${o.lat != null ? ' <small style="color:var(--green)">· titik peta tersedia</small>' : ''}</p>
+    <ul class="items">${o.items.map(i => `<li>${esc(i.nama)} × ${esc(i.qty)} ${esc(i.satuan)}</li>`).join('')}</ul>
+    <div class="bayar"><span>Tagih tunai${o.ongkir ? ' (termasuk ongkir ' + esc(rp(o.ongkir)) + ')' : ''}</span><b>${esc(rp(o.bayar))}</b></div>
+    <div class="acts" style="margin-top:.2rem">
+      ${tel ? `<a class="btn ghost sm" href="tel:${esc(tel)}">📞 Telepon</a>` : ''}${wa ? `<a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">💬 WhatsApp</a>` : ''}
+      ${o.status === 'Selesai' ? `<span class="chip Selesai">Selesai ${esc(fmtJam(o.statusDiubah))}${o.foto ? ' · ' + o.foto + ' foto' : ''}</span>` : ''}
+    </div>
+    <div class="acts">${aksi.join('')}</div>
+  </article>`;
+}
+function render(){
+  $('orders').innerHTML = ORD.length ? ORD.map(kartu).join('') : '<div class="card empty">Belum ada pesanan yang ditugaskan kepada Anda.<br>Tarik ke bawah atau tekan “Muat ulang” untuk memeriksa lagi.</div>';
+}
+async function muat(diam){
+  if(!diam) $('listMsg').textContent = 'Memuat…';
+  try {
+    const d = await Admin.get({ action:'kurirSaya' });
+    ORD = d.pesanan || []; $('who').textContent = d.nama || 'Kurir';
+    $('listMsg').textContent = ''; render();
+    if(d.bagikan && d.bagikan.aktif && !TG.aktif){ TG.aktif = true; TG.jeda = !!d.bagikan.jeda; if(!TG.jeda) mulaiWatch(); posUI(); }   // sambung kembali setelah halaman dimuat ulang
+    Admin.hidup();
+  } catch(e){ if(!e.auth) $('listMsg').innerHTML = '<span class="err" style="color:#b3261e">' + esc(e.message) + '</span>'; }
+}
+$('reloadBtn').onclick = () => muat(false);
+setInterval(() => { if(!document.hidden) muat(true); }, 45000);
+
+$('orders').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const o = ORD.find(x => x.id === b.dataset.id); if(!o) return;
+  if(b.dataset.act === 'mulai'){
+    if(!confirm('Mulai mengantar pesanan ' + o.buyerNama + '? Status berubah menjadi Dikirim dan pembeli bisa melihat posisi Anda.')) return;
+    b.disabled = true;
+    try { await Admin.post({ action:'kurirMulai', id:o.id }); toast('Status: Dikirim'); if(!TG.aktif) toast('Tip: tekan “Mulai bagikan posisi” agar pembeli bisa melihat Anda.'); }
+    catch(err){ if(!err.auth) toast(err.message); }
+    muat(true);
+  } else if(b.dataset.act === 'titik'){
+    if(!navigator.geolocation){ toast('GPS tidak tersedia'); return; }
+    b.disabled = true;
+    navigator.geolocation.getCurrentPosition(async p => {
+      try { await Admin.post({ action:'kurirTitik', id:o.id, lat:p.coords.latitude, lon:p.coords.longitude }); toast('Titik rumah disimpan ✔'); }
+      catch(err){ if(!err.auth) toast(err.message); }
+      muat(true);
+    }, () => { toast('Gagal mengambil posisi. Aktifkan izin lokasi.'); b.disabled = false; }, { enableHighAccuracy:true, timeout:20000, maximumAge:0 });
+  } else if(b.dataset.act === 'selesai') bukaSelesai(o);
+});
+
+/* ================= Selesai + foto bukti ================= */
+let selOrd = null, fotos = [];
+function bukaSelesai(o){
+  selOrd = o; fotos = []; $('selErr').textContent = ''; $('fotoIn').value = '';
+  $('selInfo').innerHTML = 'Pesanan <b>' + esc(o.buyerNama) + '</b> (' + esc(o.id) + '). Pastikan uang tunai <b>' + esc(rp(o.bayar)) + '</b> sudah diterima.';
+  renderThumbs(); $('selOv').classList.add('open'); $('selOk').disabled = false;
+}
+function renderThumbs(){
+  $('thumbs').innerHTML = fotos.map((f, i) => `<div class="thumb"><img alt="Foto ${i + 1}" src="data:image/jpeg;base64,${f.b64}"><span>${Math.round(f.b64.length * 0.75 / 1024)} KB</span><button type="button" data-hapus="${i}" aria-label="Hapus foto">×</button></div>`).join('');
+  $('fotoIn').disabled = fotos.length >= 2;
+}
+$('thumbs').addEventListener('click', e => { const b = e.target.closest('[data-hapus]'); if(!b) return; fotos.splice(+b.dataset.hapus, 1); renderThumbs(); });
+// Kompres ke <= ~200 KB (JPEG)
+async function kompres(file){
+  const bmp = await (window.createImageBitmap ? createImageBitmap(file) : new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = URL.createObjectURL(file); }));
+  const W = bmp.width || bmp.naturalWidth, Hh = bmp.height || bmp.naturalHeight;
+  for(const sisi of [1600, 1280, 1024, 800, 640]){
+    const sk = Math.min(1, sisi / Math.max(W, Hh)), c = document.createElement('canvas');
+    c.width = Math.round(W * sk); c.height = Math.round(Hh * sk);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    for(const q of [0.82, 0.72, 0.62, 0.52, 0.42]){
+      const url = c.toDataURL('image/jpeg', q), b64 = url.slice(url.indexOf(',') + 1);
+      if(b64.length * 0.75 <= 200 * 1024) return b64;
+    }
+  }
+  throw new Error('Foto sulit dikecilkan. Coba foto lain.');
+}
+$('fotoIn').addEventListener('change', async () => {
+  const f = $('fotoIn').files[0]; if(!f) return;
+  $('selErr').textContent = '';
+  try { fotos.push({ b64: await kompres(f) }); renderThumbs(); } catch(e){ $('selErr').textContent = e.message || 'Foto tidak bisa dibaca.'; }
+  $('fotoIn').value = '';
+});
+$('selBatal').onclick = () => { $('selOv').classList.remove('open'); selOrd = null; };
+$('selOk').onclick = async () => {
+  if(!selOrd) return;
+  $('selOk').disabled = true; $('selErr').textContent = '';
+  const body = { action:'kurirSelesai', id:selOrd.id, foto: fotos.map(f => f.b64) };
+  if(selOrd.lat == null && TG.fix){ body.lat = TG.fix.lat; body.lon = TG.fix.lon; }   // titik rumah dari posisi saat ini bila belum ada
+  try { await Admin.post(body); $('selOv').classList.remove('open'); selOrd = null; toast('Pesanan selesai ✔'); muat(true); }
+  catch(e){ if(e.auth) return; $('selOk').disabled = false; $('selErr').textContent = e.message; }
+};
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && $('selOv').classList.contains('open')) $('selBatal').click(); });
+
+$('logoutBtn').onclick = async () => {
+  if(TG.aktif){ try { await Admin.post({ action:'kurirPosisi', mode:'selesai' }); } catch(e){} stopWatch(); }
+  Admin.logout();
+};
+if(Admin.guardKurir()){ posUI(); muat(false); }
+</script>
+</body>
+</html>
