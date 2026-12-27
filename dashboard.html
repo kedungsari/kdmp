@@ -90,7 +90,7 @@ footer{text-align:left;font-size:.78rem;color:var(--ink-soft);padding:1.2rem 0 1
   </form>
 </main>
 
-<main class="wrap" id="main" hidden><div id="peringatan"></div><div id="tiles"></div></main>
+<main class="wrap" id="main" hidden><div id="peringatan"></div><div id="tiles"></div><div id="kesehatan"></div></main>
 
 <dialog id="sandiDlg" style="border:0;border-radius:18px;padding:1.4rem;max-width:380px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.3)">
   <form id="sandiForm" method="dialog" autocomplete="off" class="login" style="margin:0;padding:0;box-shadow:none;max-width:none">
@@ -188,12 +188,14 @@ function showTiles(){
   $('sandiBtn').hidden = !(me.peran === 'agen' || me.peran === 'admin');
   if(me.peran === 'kurir'){ location.replace('kurir.html'); return; }
   $('peringatan').innerHTML = me.sandiLemah ? '<p style="background:#FBF3DC;border:1.5px solid rgba(232,168,28,.6);border-radius:12px;padding:.7rem 1rem;margin-bottom:1.2rem;font-size:.86rem">⚠️ <b>Sandi admin utama terlalu pendek.</b> Ganti ke minimal 12 karakter (huruf, angka, simbol) di Script Properties <code>ADMIN_TOKEN</code> pada Apps Script, karena sandi pendek mudah ditebak.</p>' : '';
+  $('kesehatan').innerHTML = me.peran === 'owner' ? '<section class="group"><h2>Kesehatan penyimpanan</h2><div id="kesBody"><button class="btn ghost" id="kesBtn" type="button">Periksa penyimpanan</button></div></section>' : '';
+  if(me.peran === 'owner') $('kesBtn').onclick = periksaKesehatan;
   $('who').textContent = me.peran === 'owner' ? 'Admin utama' : 'Masuk: ' + (me.nama || me.kode);
   $('who').hidden = false;
   render();
 }
 function showLogin(msg){
-  $('main').hidden = true; $('tiles').innerHTML = ''; $('peringatan').innerHTML = ''; $('logoutBtn').hidden = true; $('sandiBtn').hidden = true; $('who').hidden = true; $('loginView').hidden = false;
+  $('main').hidden = true; $('tiles').innerHTML = ''; $('kesehatan').innerHTML = ''; $('peringatan').innerHTML = ''; $('logoutBtn').hidden = true; $('sandiBtn').hidden = true; $('who').hidden = true; $('loginView').hidden = false;
   $('loginMsg').textContent = msg || '';
   $('loginBtn').disabled = false; $('loginBtn').textContent = 'Masuk';
 }
@@ -221,6 +223,30 @@ async function masuk(pwd, fromSession){
 }
 $('loginForm').addEventListener('submit', e => { e.preventDefault(); masuk($('pwd').value, false); });
 $('logoutBtn').addEventListener('click', () => { Admin.keluarServer(); Admin.clear(); $('pwd').value = ''; showLogin(''); });
+function meter(label, nilai, maks, satuan, ket){
+  const p = maks ? Math.min(100, nilai / maks * 100) : 0, warna = p >= 85 ? '#b3261e' : p >= 60 ? '#e8a81c' : 'var(--teal)';
+  return `<div style="margin-bottom:.9rem"><div style="display:flex;justify-content:space-between;font-size:.85rem;font-weight:600"><span>${esc(label)}</span><span>${esc(String(nilai.toLocaleString('id-ID')))}${maks ? ' / ' + esc(maks.toLocaleString('id-ID')) : ''} ${esc(satuan)}</span></div>
+    <div style="height:9px;background:#e5e7eb;border-radius:9px;overflow:hidden;margin:.25rem 0"><div style="height:100%;width:${p.toFixed(1)}%;background:${warna}"></div></div>${ket ? `<div style="font-size:.76rem;color:var(--ink-soft)">${esc(ket)}</div>` : ''}</div>`;
+}
+function hariLalu(t, sek){ return t ? Math.floor((sek - t) / 86400000) : null; }
+async function periksaKesehatan(){
+  const b = $('kesBody'); b.innerHTML = '<p class="hint">Memeriksa…</p>';
+  try {
+    const k = await Admin.get({ action:'kesehatan' });
+    const ars = hariLalu(k.arsipTerakhir, k.sekarang), brs = hariLalu(k.bersihTerakhir, k.sekarang), pesan = [];
+    if(brs === null || brs > 2) pesan.push('Pembersihan harian foto &amp; titik rumah belum berjalan' + (brs === null ? '' : ' (terakhir ' + brs + ' hari lalu)') + '. Pasang pemicu harian untuk bersihkanKurir.');
+    if(ars === null || ars > 45) pesan.push('Arsip pesanan belum berjalan' + (ars === null ? '' : ' (terakhir ' + ars + ' hari lalu)') + '. Pasang pemicu bulanan untuk arsipkanPesanan.');
+    if(k.sel / k.selMaks >= .6) pesan.push('Spreadsheet sudah memakai banyak sel. Hapus sheet yang tidak dipakai atau arsipkan data lama.');
+    if(k.driveBatasMB && k.drivePakaiMB / k.driveBatasMB >= .8) pesan.push('Penyimpanan Google Drive hampir penuh.');
+    b.innerHTML = meter('Sel spreadsheet terpakai', k.sel, k.selMaks, 'sel', 'Batas Google Sheets 10 juta sel per spreadsheet.') +
+      (k.driveBatasMB ? meter('Penyimpanan Google Drive akun ini', k.drivePakaiMB, k.driveBatasMB, 'MB', 'Berlaku untuk Drive, Gmail, dan Foto di akun pemilik skrip.') : '') +
+      `<p style="font-size:.85rem">Pesanan aktif: <b>${k.pesananBaris.toLocaleString('id-ID')}</b> baris · Arsip: <b>${k.arsipBaris.toLocaleString('id-ID')}</b> baris · Foto bukti tersimpan: <b>${k.foto}</b> (≈ ${k.fotoPerkiraanMB} MB)</p>
+       <p style="font-size:.8rem;color:var(--ink-soft)">Arsip terakhir: ${ars === null ? 'belum pernah' : ars + ' hari lalu'} · Pembersihan foto terakhir: ${brs === null ? 'belum pernah' : brs + ' hari lalu'} · Batas arsip: ${k.arsipHari} hari</p>` +
+      (pesan.length ? '<div style="background:#FBF3DC;border:1.5px solid rgba(232,168,28,.6);border-radius:12px;padding:.7rem 1rem;margin:.6rem 0;font-size:.84rem">⚠️ ' + pesan.join('<br>⚠️ ') + '</div>' : '<p style="font-size:.85rem;color:var(--teal)">✔ Semua dalam batas aman.</p>') +
+      '<button class="btn ghost" id="kesUlang" type="button">Periksa ulang</button>';
+    $('kesUlang').onclick = periksaKesehatan;
+  } catch(e){ b.innerHTML = '<p class="msg" style="color:#b3261e">' + esc(e.message) + '</p><button class="btn ghost" id="kesUlang" type="button">Coba lagi</button>'; $('kesUlang').onclick = periksaKesehatan; }
+}
 $('sandiBtn').addEventListener('click', () => { $('sandiForm').reset(); $('spMsg').textContent = ''; $('sandiDlg').showModal(); });
 $('spBatal').addEventListener('click', () => $('sandiDlg').close());
 $('sandiForm').addEventListener('submit', async e => {
