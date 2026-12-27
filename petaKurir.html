@@ -120,6 +120,7 @@ function fmtUmur(s){ return s < 60 ? s + ' dtk lalu' : s < 3600 ? Math.round(s /
 function bangunPeta(){
   map = L.map('map', { zoomControl:true }).setView([-7.8685, 110.185], 14);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
+  map.on('zoomend', () => { if(D) gambar(); });
 }
 async function muat(diam){
   if(!diam) $('msg').textContent = 'Memuat…';
@@ -147,24 +148,49 @@ function gambarFilter(){
   const tanpa = D.pesanan.filter(o => o.lat == null && o.status !== 'Selesai');
   $('nTanpa').textContent = tanpa.length ? '(' + tanpa.length + ')' : ''; $('tanpa').innerHTML = tanpa.map(o => `<li><b>${esc(o.buyerNama)}</b><small>${esc(o.id)} · ${esc(o.status)}${o.kurir ? ' · ' + esc(namaKurir(o.kurir)) : ''}${o.buyerAlamat ? '<br>' + esc(o.buyerAlamat) : ''}</small></li>`).join('') || '<li class="hint">Semua pesanan aktif punya titik rumah.</li>';
 }
+/* Titik yang berdekatan di layar (mis. kurir berada di rumah pembeli, atau dua pesanan satu gang) disebar melingkar
+   supaya tidak saling menutup. Titik aslinya tetap ditandai noktah kecil + garis penunjuk. Dihitung ulang tiap zoom. */
+function sebar(item){
+  const JARAK = 34, grup = [];
+  item.forEach(it => {
+    it.p = map.latLngToLayerPoint([it.lat, it.lon]);
+    const g = grup.find(g => g.some(x => Math.hypot(x.p.x - it.p.x, x.p.y - it.p.y) < JARAK));
+    g ? g.push(it) : grup.push([it]);
+  });
+  grup.forEach(g => {
+    if(g.length === 1){ lyr.addLayer(g[0].mk); return; }
+    const cx = g.reduce((a, x) => a + x.p.x, 0) / g.length, cy = g.reduce((a, x) => a + x.p.y, 0) / g.length;
+    const pusat = map.layerPointToLatLng([cx, cy]);
+    const r = Math.max(46, 22 * g.length);
+    g.sort((a, b) => (b.kur ? 1 : 0) - (a.kur ? 1 : 0));   // kurir di posisi atas (labelnya lebar), pesanan di bawahnya
+    g.forEach((it, i) => {
+      const ang = -Math.PI / 2 + i * 2 * Math.PI / g.length;
+      const pos = map.layerPointToLatLng([cx + r * Math.cos(ang), cy + r * Math.sin(ang)]);
+      lyr.addLayer(L.polyline([[it.lat, it.lon], pos], { color:'#475569', weight:1.2, opacity:.7, dashArray:'3 3', interactive:false }));
+      lyr.addLayer(L.circleMarker([it.lat, it.lon], { radius:3, color:'#fff', weight:1, fillColor:'#334155', fillOpacity:1, interactive:false }));
+      it.mk.setLatLng(pos); lyr.addLayer(it.mk);
+    });
+  });
+}
 function gambar(){
   if(lyr) map.removeLayer(lyr);
-  lyr = L.layerGroup(); const pts = [];
+  lyr = L.layerGroup(); const pts = [], item = [];
   const urut = D.pesanan.slice().sort((a, b) => a.waktu < b.waktu ? -1 : 1);
   urut.forEach((o, i) => {
     if(o.lat == null || !tampilPesanan(o)) return;
     const c = o.kurir ? warna(o.kurir) : '#64748b';
     const mk = L.marker([o.lat, o.lon], { icon:L.divIcon({ className:'od-pin st-' + o.status, html:'<b style="--c:' + c + '">' + (o.status === 'Selesai' ? '✓' : (i + 1)) + '</b>', iconSize:[26, 26], iconAnchor:[13, 13] }), zIndexOffset:300, title:o.buyerNama + ' · ' + o.status + (o.kurir ? ' · ' + namaKurir(o.kurir) : ' · belum ada kurir'), keyboard:false });
     if(F.nama) mk.bindTooltip(esc(pendek(o.buyerNama)), { permanent:true, direction:'right', offset:[14, 0], className:'od-lbl', opacity:1 });
-    mk.on('click', () => detail(o)); lyr.addLayer(mk); pts.push([o.lat, o.lon]);
+    mk.on('click', () => detail(o)); item.push({ mk, lat:o.lat, lon:o.lon, kur:false }); pts.push([o.lat, o.lon]);
   });
   D.kurir.forEach(k => {
     if(!k.pos || F.off[k.kode]) return;
     const basi = k.pos.umur * 1000 > D.basiDetik * 1000, jeda = k.pos.jeda;
     const mk = L.marker([k.pos.lat, k.pos.lon], { icon:L.divIcon({ className:'kr-pin' + (jeda ? ' jeda' : '') + (basi ? ' basi' : ''), html:'<i style="--c:' + warna(k.kode) + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 22c0-5 3.6-8 8.5-8s8.5 3 8.5 8z"/></svg></i><span style="--c:' + warna(k.kode) + '">' + esc(k.nama) + (jeda ? ' · istirahat' : '') + '</span>', iconSize:[28, 28], iconAnchor:[14, 14] }), zIndexOffset:900, keyboard:false });
     if(k.pos.ak >= 8 && k.pos.ak <= 500) lyr.addLayer(L.circle([k.pos.lat, k.pos.lon], { radius:k.pos.ak, color:warna(k.kode), weight:1, fillColor:warna(k.kode), fillOpacity:basi ? .04 : .12, interactive:false }));
-    lyr.addLayer(mk); pts.push([k.pos.lat, k.pos.lon]);
+    item.push({ mk, lat:k.pos.lat, lon:k.pos.lon, kur:true }); pts.push([k.pos.lat, k.pos.lon]);
   });
+  sebar(item);
   lyr.addTo(map);
   if(pertama && pts.length){ pertama = false; map.fitBounds(pts, { padding:[40, 40], maxZoom:17 }); }
 }
