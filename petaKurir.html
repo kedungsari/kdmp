@@ -94,7 +94,7 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--ink);line-hei
       <div class="row2"><button class="btn ghost sm" id="bSemua" type="button">Semua</button><button class="btn ghost sm" id="bKosong" type="button">Kosongkan</button><button class="btn ghost sm" id="bPas" type="button">Pas ke peta</button></div>
     </section>
     <section class="sec"><h2>Perlu kurir <span class="hint" id="nPerlu"></span></h2><ul class="lst" id="perlu"></ul></section>
-    <section class="sec"><h2>Tanpa titik rumah <span class="hint" id="nTanpa"></span></h2><p class="hint" style="margin-bottom:.4rem">Belum bisa ditampilkan di peta. Titik rumah terisi bila pembeli membagikan lokasi atau kurir menandainya.</p><ul class="lst" id="tanpa"></ul></section>
+    <section class="sec"><h2>Tanpa titik rumah <span class="hint" id="nTanpa"></span></h2><p class="hint" style="margin-bottom:.4rem">Belum bisa ditampilkan di peta (mengikuti filter kurir &amp; status di atas). Titik rumah terisi bila pembeli membagikan lokasi atau kurir menandainya.</p><ul class="lst" id="tanpa"></ul></section>
   </aside>
 </div>
 
@@ -121,6 +121,7 @@ function bangunPeta(){
   map = L.map('map', { zoomControl:true }).setView([-7.8685, 110.185], 14);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19, attribution:'© OpenStreetMap' }).addTo(map);
   map.on('zoomend', () => { if(D) gambar(); });
+  map.on('click', e => { if(tandaiId) simpanTitik(tandaiId, e.latlng); });
 }
 async function muat(diam){
   if(!diam) $('msg').textContent = 'Memuat…';
@@ -145,8 +146,8 @@ function gambarFilter(){
   const kartu = o => `<li><b>${esc(o.buyerNama)}</b><small>${esc(o.id)} · ${esc(o.status)}${o.buyerAlamat ? ' · ' + esc(o.buyerAlamat) : ''}</small><select data-assign="${esc(o.id)}" aria-label="Pilih kurir">${opsi(o)}</select></li>`;
   const perlu = D.pesanan.filter(o => !o.kurir && (o.status === 'Baru' || o.status === 'Diproses' || o.status === 'Dikirim'));
   $('nPerlu').textContent = perlu.length ? '(' + perlu.length + ')' : ''; $('perlu').innerHTML = perlu.map(kartu).join('') || '<li class="hint">Semua pesanan aktif sudah punya kurir.</li>';
-  const tanpa = D.pesanan.filter(o => o.lat == null && o.status !== 'Selesai');
-  $('nTanpa').textContent = tanpa.length ? '(' + tanpa.length + ')' : ''; $('tanpa').innerHTML = tanpa.map(o => `<li><b>${esc(o.buyerNama)}</b><small>${esc(o.id)} · ${esc(o.status)}${o.kurir ? ' · ' + esc(namaKurir(o.kurir)) : ''}${o.buyerAlamat ? '<br>' + esc(o.buyerAlamat) : ''}</small></li>`).join('') || '<li class="hint">Semua pesanan aktif punya titik rumah.</li>';
+  const tanpa = D.pesanan.filter(o => o.lat == null && o.status !== 'Selesai' && tampilPesanan(o));   // ikut filter kurir & status yang dicentang
+  $('nTanpa').textContent = tanpa.length ? '(' + tanpa.length + ')' : ''; $('tanpa').innerHTML = tanpa.map(o => `<li><b>${esc(o.buyerNama)}</b><small>${esc(o.id)} · ${esc(o.status)}${o.kurir ? ' · ' + esc(namaKurir(o.kurir)) : ''}${o.buyerAlamat ? '<br>' + esc(o.buyerAlamat) : ''}</small>${o.status === 'Batal' ? '' : `<button class="btn ghost sm" type="button" data-tandai="${esc(o.id)}" style="margin-top:.35rem">📍 Tandai di peta</button>`}</li>`).join('') || '<li class="hint">Semua pesanan aktif punya titik rumah.</li>';
 }
 /* Titik yang berdekatan di layar (mis. kurir berada di rumah pembeli, atau dua pesanan satu gang) disebar melingkar
    supaya tidak saling menutup. Titik aslinya tetap ditandai noktah kecil + garis penunjuk. Dihitung ulang tiap zoom. */
@@ -186,13 +187,32 @@ function gambar(){
   D.kurir.forEach(k => {
     if(!k.pos || F.off[k.kode]) return;
     const basi = k.pos.umur * 1000 > D.basiDetik * 1000, jeda = k.pos.jeda;
-    const mk = L.marker([k.pos.lat, k.pos.lon], { icon:L.divIcon({ className:'kr-pin' + (jeda ? ' jeda' : '') + (basi ? ' basi' : ''), html:'<i style="--c:' + warna(k.kode) + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 22c0-5 3.6-8 8.5-8s8.5 3 8.5 8z"/></svg></i><span style="--c:' + warna(k.kode) + '">' + esc(k.nama) + (jeda ? ' · istirahat' : '') + '</span>', iconSize:[28, 28], iconAnchor:[14, 14] }), zIndexOffset:900, keyboard:false });
+    const bawa = D.pesanan.filter(o => o.kurir === k.kode && o.status !== 'Selesai' && o.status !== 'Batal');
+    const mk = L.marker([k.pos.lat, k.pos.lon], { icon:L.divIcon({ className:'kr-pin' + (jeda ? ' jeda' : '') + (basi ? ' basi' : ''), html:'<i style="--c:' + warna(k.kode) + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="#fff" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 22c0-5 3.6-8 8.5-8s8.5 3 8.5 8z"/></svg></i><span style="--c:' + warna(k.kode) + '">' + esc(k.nama) + (bawa.length ? ' · ' + bawa.length + ' antar' : '') + (jeda ? ' · istirahat' : '') + '</span>', iconSize:[28, 28], iconAnchor:[14, 14] }), zIndexOffset:900, keyboard:false });
     if(k.pos.ak >= 8 && k.pos.ak <= 500) lyr.addLayer(L.circle([k.pos.lat, k.pos.lon], { radius:k.pos.ak, color:warna(k.kode), weight:1, fillColor:warna(k.kode), fillOpacity:basi ? .04 : .12, interactive:false }));
+    mk.on('click', () => daftarBawaan(k, bawa));
     item.push({ mk, lat:k.pos.lat, lon:k.pos.lon, kur:true }); pts.push([k.pos.lat, k.pos.lon]);
   });
   sebar(item);
   lyr.addTo(map);
   if(pertama && pts.length){ pertama = false; map.fitBounds(pts, { padding:[40, 40], maxZoom:17 }); }
+}
+function daftarBawaan(k, bawa){
+  $('detT').textContent = 'Dibawa ' + k.nama;
+  $('detB').innerHTML = bawa.length ? '<ul class="bawa" style="list-style:none;display:grid;gap:.5rem">' + bawa.map(o => `<li style="border:1px solid #e2e8f0;border-radius:10px;padding:.5rem .7rem"><b>${esc(o.buyerNama)}</b> <small>· ${esc(o.status)}</small><br><small>${esc(o.id)}${o.buyerAlamat ? ' · ' + esc(o.buyerAlamat) : ''}</small><br>${o.lat == null ? '<small style="color:#b45309">Belum ada titik rumah</small> ' : ''}<button class="btn ghost sm" type="button" data-buka="${esc(o.id)}">Rincian</button></li>`).join('') + '</ul>' : '<p class="hint">Kurir ini tidak sedang membawa pesanan.</p>';
+  $('detB').querySelectorAll('[data-buka]').forEach(b => b.onclick = () => detail(D.pesanan.find(o => o.id === b.dataset.buka)));
+  $('detOv').classList.add('open');
+}
+let tandaiId = null;
+function mulaiTandai(id){
+  tandaiId = id; $('map').style.cursor = 'crosshair'; toast('Ketuk lokasi rumah pembeli di peta (Esc untuk batal)');
+  document.querySelector('#map').scrollIntoView({ block:'center', behavior:'smooth' });
+}
+function batalTandai(){ tandaiId = null; if($('map')) $('map').style.cursor = ''; }
+async function simpanTitik(id, ll){
+  batalTandai();
+  try { await Admin.post({ action:'titikPesanan', id, lat:ll.lat, lon:ll.lng }, { stay:true }); toast('Titik rumah tersimpan ✔'); muat(true); }
+  catch(e){ if(!e.auth) toast(e.message); }
 }
 function detail(o){
   $('detT').textContent = o.buyerNama;
@@ -211,14 +231,15 @@ async function tugaskan(id, kurir){
   catch(e){ if(!e.auth) toast(e.message); muat(true); }
 }
 $('detX').onclick = () => $('detOv').classList.remove('open');
-document.addEventListener('keydown', e => { if(e.key === 'Escape') $('detOv').classList.remove('open'); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ $('detOv').classList.remove('open'); batalTandai(); } });
 document.addEventListener('change', e => {
   const t = e.target;
-  if(t.dataset.kur){ t.checked ? delete F.off[t.dataset.kur] : (F.off[t.dataset.kur] = 1); gambar(); }
-  else if(t.dataset.st){ F.st[t.dataset.st] = t.checked ? 1 : 0; gambar(); }
+  if(t.dataset.kur){ t.checked ? delete F.off[t.dataset.kur] : (F.off[t.dataset.kur] = 1); gambarFilter(); gambar(); }
+  else if(t.dataset.st){ F.st[t.dataset.st] = t.checked ? 1 : 0; gambarFilter(); gambar(); }
   else if(t.id === 'fNama'){ F.nama = t.checked; gambar(); }
   else if(t.dataset.assign){ tugaskan(t.dataset.assign, t.value); }
 });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-tandai]'); if(b) mulaiTandai(b.dataset.tandai); });
 $('bSemua').onclick = () => { F.off = {}; STATUS.forEach(s => F.st[s] = 1); gambarFilter(); gambar(); };
 $('bKosong').onclick = () => { D.semua.forEach(k => F.off[k.kode] = 1); gambarFilter(); gambar(); };
 $('bPas').onclick = () => { pertama = true; gambar(); };
