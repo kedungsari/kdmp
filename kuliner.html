@@ -423,6 +423,7 @@ footer{padding-bottom:3rem}
   <div class="field"><label for="bNama">Nama *</label><input id="bNama" type="text" placeholder="Nama lengkap"></div>
   <div class="field"><label for="bHp">No HP/WA (opsional)</label><input id="bHp" type="tel" placeholder="08xxxxxxxxxx"></div>
   <div class="field"><label for="bAlamat">Alamat pengantaran *</label><textarea id="bAlamat" rows="2" placeholder="Dusun/RT-RW, patokan rumah…"></textarea></div>
+  <div class="field"><button class="btn ghost" id="bLokasi" type="button">📍 Bagikan lokasi rumah saya (opsional)</button><p class="hint" id="bLokInfo" style="font-size:.76rem;margin-top:.3rem;opacity:.8">Membantu kurir menemukan rumah Anda. Lokasi hanya dikirim bersama pesanan ini dan dihapus otomatis beberapa minggu setelah pesanan selesai.</p></div>
   <div class="field"><label for="bCatatan">Catatan untuk warung (opsional)</label><input id="bCatatan" type="text" maxlength="120" placeholder="mis. pedas sedang, tanpa bawang goreng"></div>
   <p class="err" id="bErr"></p>
   <div class="m-actions">
@@ -666,8 +667,31 @@ function closeCart(){ $('drawer').classList.remove('open'); $('cartOverlay').cla
 /* ===== Form pembeli ===== */
 let lastBuyer = { nama:'', hp:'', alamat:'', catatan:'' };
 try { const b = JSON.parse(localStorage.getItem('kdmp_kuliner_pembeli') || 'null'); if(b) lastBuyer = Object.assign(lastBuyer, b); } catch(e){}
+
+
+/* ===== Lokasi rumah (opsional, dibagikan pembeli sendiri) ===== */
+let titikRumah = null;
+function perangkatId(){
+  try { let v = localStorage.getItem('kdmp_dev'); if(!v || !/^[a-z0-9]{8,40}$/.test(v)){ v = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => (b % 36).toString(36)).join(''); localStorage.setItem('kdmp_dev', v); } return v; } catch(e){ return ''; }
+}
+function aturLokasiUI(){
+  const info = document.getElementById('bLokInfo'), b = document.getElementById('bLokasi'); if(!b) return;
+  if(titikRumah){ b.textContent = '📍 Lokasi terpasang (tekan untuk memperbarui)'; info.textContent = 'Lokasi rumah akan dikirim bersama pesanan. Akurasi ± ' + Math.round(titikRumah.ak) + ' m.'; }
+}
+function pasangLokasi(){
+  const b = document.getElementById('bLokasi'), info = document.getElementById('bLokInfo'); if(!b) return;
+  b.addEventListener('click', () => {
+    if(!navigator.geolocation){ info.textContent = 'Perangkat ini tidak mendukung lokasi. Isi alamat selengkapnya saja.'; return; }
+    b.disabled = true; b.textContent = 'Mencari lokasi…';
+    navigator.geolocation.getCurrentPosition(p => { titikRumah = { lat:p.coords.latitude, lon:p.coords.longitude, ak:p.coords.accuracy }; b.disabled = false; aturLokasiUI(); },
+      () => { b.disabled = false; b.textContent = '📍 Bagikan lokasi rumah saya (opsional)'; info.textContent = 'Lokasi tidak bisa diambil (izin ditolak atau sinyal lemah). Tidak apa-apa, cukup isi alamat selengkapnya.'; },
+      { enableHighAccuracy:true, timeout:20000, maximumAge:60000 });
+  });
+}
+pasangLokasi();
 function askBuyer(){
   return new Promise(resolve => {
+    titikRumah = null; { const b = $('bLokasi'); if(b){ b.textContent = '📍 Bagikan lokasi rumah saya (opsional)'; b.disabled = false; } }
     $('bNama').value = lastBuyer.nama; $('bHp').value = lastBuyer.hp; $('bAlamat').value = lastBuyer.alamat; $('bCatatan').value = '';
     $('bErr').classList.remove('show');
     function close(v){
@@ -682,7 +706,7 @@ function askBuyer(){
       if(!alamat){ $('bErr').textContent = 'Alamat pengantaran wajib diisi.'; $('bErr').classList.add('show'); $('bAlamat').focus(); return; }
       lastBuyer = { nama, hp: $('bHp').value.trim(), alamat, catatan: $('bCatatan').value.trim() };
       try { localStorage.setItem('kdmp_kuliner_pembeli', JSON.stringify({ nama: lastBuyer.nama, hp: lastBuyer.hp, alamat: lastBuyer.alamat })); } catch(e){}
-      close(lastBuyer);
+      close(Object.assign({}, lastBuyer, titikRumah ? { lat: titikRumah.lat, lon: titikRumah.lon } : {}));
     }
     function cancel(){ close(null); }
     function esc_(ev){ if(ev.key === 'Escape') cancel(); }
@@ -740,7 +764,8 @@ function logOrder(items, buyer, m, idPes){
   const payload = {
     kunci: kunciBaru(), idUsulan: idPes, mitra: m.kode,
     agenKode: AGENT.kode, agenNama: AGENT.nama,
-    buyerNama: buyer.nama, buyerHp: buyer.hp, buyerAlamat: alamat.slice(0, 300),
+    buyerNama: buyer.nama, buyerHp: buyer.hp, buyerAlamat: alamat.slice(0, 300), perangkat: perangkatId(),
+    lat: buyer.lat == null ? '' : buyer.lat, lon: buyer.lon == null ? '' : buyer.lon,
     items: items.map(it => ({ name: it.p.name, qty: it.qty, unit: it.p.unit, price: priceOf(it.p), subtotal: priceOf(it.p) * it.qty }))
   };
   const q = bacaAntrian(); q.push({ p: payload, t: Date.now(), n: 0 }); simpanAntrian(q);
