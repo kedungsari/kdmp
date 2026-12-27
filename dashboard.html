@@ -74,7 +74,7 @@ footer{text-align:left;font-size:.78rem;color:var(--ink-soft);padding:1.2rem 0 1
 <header class="top">
   <div class="wrap bar">
     <div class="brand"><strong>Dashboard</strong><p>KDMP Kalurahan Kedungsari</p></div>
-    <div class="right"><span class="who" id="who" hidden></span><button class="btn ghost" id="logoutBtn" type="button" hidden>Keluar</button></div>
+    <div class="right"><span class="who" id="who" hidden></span><button class="btn ghost" id="sandiBtn" type="button" hidden style="margin-right:8px">Ganti sandi</button><button class="btn ghost" id="logoutBtn" type="button" hidden>Keluar</button></div>
   </div>
 </header>
 
@@ -90,7 +90,20 @@ footer{text-align:left;font-size:.78rem;color:var(--ink-soft);padding:1.2rem 0 1
   </form>
 </main>
 
-<main class="wrap" id="main" hidden></main>
+<main class="wrap" id="main" hidden><div id="peringatan"></div><div id="tiles"></div></main>
+
+<dialog id="sandiDlg" style="border:0;border-radius:18px;padding:1.4rem;max-width:380px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+  <form id="sandiForm" method="dialog" autocomplete="off" class="login" style="margin:0;padding:0;box-shadow:none;max-width:none">
+    <h1>Ganti sandi</h1>
+    <p class="intro">Sandi baru minimal 8 karakter. Setelah diganti, perangkat lain perlu masuk ulang.</p>
+    <label for="spLama">Sandi lama</label><input type="password" id="spLama" required>
+    <label for="spBaru" style="margin-top:.6rem">Sandi baru</label><input type="password" id="spBaru" required minlength="8" maxlength="64">
+    <label for="spUlang" style="margin-top:.6rem">Ulangi sandi baru</label><input type="password" id="spUlang" required minlength="8" maxlength="64">
+    <p class="msg" id="spMsg" role="alert"></p>
+    <button class="btn" id="spSimpan" type="submit">Simpan sandi</button>
+    <button class="btn ghost" id="spBatal" type="button" style="width:100%;margin-top:.5rem">Batal</button>
+  </form>
+</dialog>
 
 <footer><div class="wrap">&copy; <span id="year"></span> KDMP Kalurahan Kedungsari</div></footer>
 
@@ -113,6 +126,7 @@ const LINKS = [
   { grup:'Halaman Admin', icon:'🗂️', judul:'Kelola Data',          ket:'Tambah, ubah, hapus: Produk, Agen, Mitra Kuliner, Banner, Testimoni', izin:'data', adminOnly:true, url:'kelolaData.html' },
   { grup:'Halaman Admin', icon:'📊', judul:'Laporan Penjualan',    ket:'Penjualan per rentang tanggal, agen & produk, CSV', izin:'pesanan', url:'laporanPenjualan.html' },
   { grup:'Halaman Admin', icon:'🍽️', judul:'Rekap Kuliner',       ket:'Omset warung mitra, bagi hasil, setoran ke warung & ongkir', izin:'keuangan', adminOnly:true, url:'rekapKuliner.html' },
+  { grup:'Halaman Admin', icon:'🗺️', judul:'Peta Pengiriman',      ket:'Posisi kurir langsung, pesanan di peta, pilih kurir', izin:'pesanan', url:'petaKurir.html' },
   { grup:'Halaman Admin', icon:'🧾', judul:'Kelola Pesanan',      ket:'Lihat, ubah, hapus & tambah pesanan, ubah status',  izin:'pesanan', url:'kelolaPesanan.html' },
   { grup:'Halaman Admin', icon:'📦', judul:'Purchase Order',       ket:'Belanja ke suplier: dari pesanan masuk atau input manual, cetak & kirim WA', izin:'pembelian', adminOnly:true, url:'purchaseOrder.html' },
   { grup:'Halaman Admin', icon:'🗃️', judul:'Inventori & Blok Order', ket:'Stok barang, stok masuk/keluar, dan blok order (barang ada tapi tidak bisa dipesan) dengan alasan', izin:'pembelian', adminOnly:true, url:'inventory.html' },
@@ -146,7 +160,7 @@ function render(){
     if(!g){ g = { nama: l.grup, items: [] }; groups.push(g); }
     g.items.push(l);
   });
-  document.getElementById('main').innerHTML = groups.map(g => `
+  document.getElementById('tiles').innerHTML = groups.map(g => `
     <section class="group">
       <h2>${esc(g.nama)}</h2>
       <div class="grid">
@@ -171,12 +185,15 @@ function nextPage(){
 function showTiles(){
   $('loginView').hidden = true; $('main').hidden = false; $('logoutBtn').hidden = false;
   const me = Admin.role();
+  $('sandiBtn').hidden = !(me.peran === 'agen' || me.peran === 'admin');
+  if(me.peran === 'kurir'){ location.replace('kurir.html'); return; }
+  $('peringatan').innerHTML = me.sandiLemah ? '<p style="background:#FBF3DC;border:1.5px solid rgba(232,168,28,.6);border-radius:12px;padding:.7rem 1rem;margin-bottom:1.2rem;font-size:.86rem">⚠️ <b>Sandi admin utama terlalu pendek.</b> Ganti ke minimal 12 karakter (huruf, angka, simbol) di Script Properties <code>ADMIN_TOKEN</code> pada Apps Script, karena sandi pendek mudah ditebak.</p>' : '';
   $('who').textContent = me.peran === 'owner' ? 'Admin utama' : 'Masuk: ' + (me.nama || me.kode);
   $('who').hidden = false;
   render();
 }
 function showLogin(msg){
-  $('main').hidden = true; $('main').innerHTML = ''; $('logoutBtn').hidden = true; $('who').hidden = true; $('loginView').hidden = false;
+  $('main').hidden = true; $('tiles').innerHTML = ''; $('peringatan').innerHTML = ''; $('logoutBtn').hidden = true; $('sandiBtn').hidden = true; $('who').hidden = true; $('loginView').hidden = false;
   $('loginMsg').textContent = msg || '';
   $('loginBtn').disabled = false; $('loginBtn').textContent = 'Masuk';
 }
@@ -191,6 +208,8 @@ async function masuk(pwd, fromSession){
   try {
     const cek = await Admin.get({ action:'cek' }, { stay:true });
     Admin.simpanPeran(cek);
+    if(cek.sesi) Admin.setToken(cek.sesi);   // sandi asli dibuang dari browser; seterusnya pakai token sesi
+    if(cek.peran === 'kurir' && !nextPage()){ location.replace('kurir.html'); return; }
     const n = nextPage();
     if(n){ location.replace(n); return; }
     showTiles();   // perbarui sesuai peran/izin terbaru dari server
@@ -201,7 +220,21 @@ async function masuk(pwd, fromSession){
   }
 }
 $('loginForm').addEventListener('submit', e => { e.preventDefault(); masuk($('pwd').value, false); });
-$('logoutBtn').addEventListener('click', () => { Admin.clear(); $('pwd').value = ''; showLogin(''); });
+$('logoutBtn').addEventListener('click', () => { Admin.keluarServer(); Admin.clear(); $('pwd').value = ''; showLogin(''); });
+$('sandiBtn').addEventListener('click', () => { $('sandiForm').reset(); $('spMsg').textContent = ''; $('sandiDlg').showModal(); });
+$('spBatal').addEventListener('click', () => $('sandiDlg').close());
+$('sandiForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const lama = $('spLama').value, baru = $('spBaru').value;
+  if(baru !== $('spUlang').value){ $('spMsg').textContent = 'Ulangi sandi baru belum sama.'; return; }
+  $('spSimpan').disabled = true; $('spMsg').textContent = '';
+  try {
+    const r = await Admin.post({ action:'gantiSandi', lama, baru }, { stay:true });
+    if(r.sesi) Admin.setToken(r.sesi);
+    $('sandiDlg').close(); alert('Sandi berhasil diganti.');
+  } catch(err){ $('spMsg').textContent = err.message; }
+  $('spSimpan').disabled = false;
+});
 const sesiHabis = Admin.consumeExpired();
 if(Admin.token()) masuk(Admin.token(), true);
 else if(sesiHabis) $('loginMsg').textContent = 'Sesi berakhir demi keamanan. Silakan masuk lagi.';
