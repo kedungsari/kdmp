@@ -77,7 +77,8 @@ tr.batal td.keep{opacity:1}
 .acts{display:flex;gap:.4rem;white-space:nowrap}
 .estl{display:block;margin-top:6px;font-size:.7rem;font-weight:700;color:var(--ink-soft)}
 .estin{display:block;margin-top:2px;padding:4px 6px;border-radius:8px;border:1.5px solid var(--line);font:inherit;font-size:.78rem;background:#fff;max-width:185px}
-.stsel{padding:5px 8px;border-radius:8px;border:1.5px solid var(--line);font:inherit;font-size:.8rem;font-weight:600;background:#fff;cursor:pointer}
+.krsel,.stsel{padding:5px 8px;border-radius:8px;border:1.5px solid var(--line);font:inherit;font-size:.8rem;font-weight:600;background:#fff;cursor:pointer}
+.fotos{display:flex;flex-wrap:wrap;gap:10px}.fotos img{max-width:100%;border-radius:10px;border:1px solid var(--line)}
 .empty{padding:2rem;text-align:center;color:var(--ink-soft)}
 .note{font-size:.8rem;color:var(--ink-soft);margin-top:.6rem}
 .mono{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -122,6 +123,7 @@ th.chk,td.chk{width:34px;padding-right:0}
       <p>KDMP Kalurahan Kedungsari</p>
     </div>
     <div class="top-actions">
+      <a class="btn ghost sm" href="petaKurir.html">🗺️ Peta Pengiriman</a>
       <a class="btn ghost sm" href="dashboard.html">← Dashboard</a>
       <button class="btn ghost sm" id="logoutBtn" type="button">Keluar</button>
     </div>
@@ -234,6 +236,15 @@ th.chk,td.chk{width:34px;padding-right:0}
   </div>
 </div>
 
+<!-- Modal foto bukti pengiriman -->
+<div class="ov" id="fotoOv">
+  <div class="dlg small" role="dialog" aria-modal="true" aria-labelledby="fotoTitle">
+    <h3 id="fotoTitle">Foto bukti pengiriman</h3>
+    <div class="fotos" id="fotoBody"></div>
+    <div class="foot"><span></span><div class="r"><button class="btn ghost" id="fotoTutup" type="button">Tutup</button></div></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="admin.js"></script>
@@ -246,6 +257,7 @@ let ORDERS = [];   // pesanan (sudah dikelompokkan per ID)
 let VIEW = [];     // setelah filter
 let PRODUK = [];   // untuk pilihan produk (dari data publik toko)
 let AGEN = [];
+let KURIR = [];   // akun kurir (kode, nama, aktif) untuk pilihan penugasan
 let editing = null;   // pesanan yang sedang diubah (null = pesanan baru)
 let formItems = [];
 let waktuAwal = '';   // nilai awal kolom waktu, untuk tahu apakah diubah
@@ -282,7 +294,7 @@ function group(rows){
     let o = m.get(k);
     if(!o){
       o = { key:k, id:r.idPesanan, tanggal:r.tanggal, agenKode:r.agenKode, agenNama:r.agenNama, buyerNama:r.buyerNama,
-            buyerHp:r.buyerHp, buyerAlamat:r.buyerAlamat, jenis:r.jenis, mitra:r.mitra || '', status:'', statusDiubah:r.statusDiubah || '', estimasi:r.estimasi || '', items:[], total:0, ongkir:0 };
+            buyerHp:r.buyerHp, buyerAlamat:r.buyerAlamat, jenis:r.jenis, mitra:r.mitra || '', kurir:r.kurir || '', lat:r.lat, lon:r.lon, foto:r.foto || 0, status:'', statusDiubah:r.statusDiubah || '', estimasi:r.estimasi || '', items:[], total:0, ongkir:0 };
       m.set(k, o);
     }
     if(!o.status && r.status) o.status = r.status;
@@ -307,6 +319,7 @@ async function muat(){
   try {
     const d = await Admin.get({ action:'pesanan' });
     ME = { peran:d.peran || 'owner', kode:d.kode || '', nama:d.nama || '', bolehHapus:d.bolehHapus !== false };
+    KURIR = d.kurirDaftar || [];
     ORDERS = group(d.data || []);
     buildFilterOptions(); render();
   } catch(e){
@@ -347,7 +360,7 @@ function applyFilter(){
     if(agen && (o.agenKode || o.agenNama || '-') !== agen) return false;
     if(st && o.status !== st) return false;
     if(q){
-      const hay = [o.id, o.buyerNama, o.buyerHp, o.buyerAlamat, o.agenNama].concat(o.items.map(i => i.nama)).join(' ').toLowerCase();
+      const hay = [o.id, o.buyerNama, o.buyerHp, o.buyerAlamat, o.agenNama, (KURIR.find(k => k.kode === o.kurir) || {}).nama || ''].concat(o.items.map(i => i.nama)).join(' ').toLowerCase();
       if(hay.indexOf(q) === -1) return false;
     }
     return true;
@@ -366,7 +379,7 @@ function render(){
   if(!shown.length){ $('tblOrders').innerHTML = '<div class="empty">Tidak ada pesanan.</div>'; }
   else {
     $('tblOrders').innerHTML = `<table><thead><tr>
-      <th class="chk"><input type="checkbox" class="chk-all" aria-label="Pilih semua" ${shown.every(o => SEL.has(o.key)) ? 'checked' : ''}></th><th>Waktu</th><th>Agen</th><th>Pembeli</th><th>Item</th><th class="num">Total</th><th>Jenis</th><th>Status</th><th></th>
+      <th class="chk"><input type="checkbox" class="chk-all" aria-label="Pilih semua" ${shown.every(o => SEL.has(o.key)) ? 'checked' : ''}></th><th>Waktu</th><th>Agen</th><th>Pembeli</th><th>Item</th><th class="num">Total</th><th>Jenis</th><th>Status</th><th>Kurir</th><th></th>
     </tr></thead><tbody>${shown.map(o => {
       const ada = !!o.id;
       const ringkas = o.items.slice(0, 2).map(i => esc(i.nama) + ' ×' + i.jumlah.toLocaleString('id-ID')).join(', ') + (o.items.length > 2 ? ' +' + (o.items.length - 2) + ' lagi' : '');
@@ -379,7 +392,9 @@ function render(){
         <td class="num">${rp(o.total + o.ongkir)}${o.ongkir ? `<small>termasuk ongkir ${rp(o.ongkir)}</small>` : ''}</td>
         <td>${esc(o.jenis)}${o.mitra ? `<span style="display:inline-block;background:#FFF3E3;color:#B4440B;border-radius:999px;padding:2px 9px;font-size:.72rem;font-weight:700">🍽️ ${esc(o.mitra)}</span>` : ''}</td>
         <td class="keep"><select class="stsel" data-id="${esc(o.id)}" ${ada ? '' : 'disabled'} aria-label="Status pesanan">${STATUSES.map(s => `<option${s === o.status ? ' selected' : ''}>${s}</option>`).join('')}</select>${o.statusDiubah ? `<small>diubah ${esc(fmtTime(o.statusDiubah))}</small>` : ''}<label class="estl">Estimasi sampai<input type="datetime-local" class="estin" data-id="${esc(o.id)}" value="${o.estimasi ? esc(toInput(o.estimasi)) : ''}" ${ada ? '' : 'disabled'} ${o.status === 'Selesai' || o.status === 'Batal' ? 'disabled' : ''}></label></td>
+        <td class="keep">${kurirSel(o, ada)}</td>
         <td class="keep"><div class="acts">
+          ${o.foto ? `<button class="btn ghost sm" data-act="foto" data-key="${esc(o.key)}">📷 ${o.foto}</button>` : ''}
           <button class="btn ghost sm" data-act="print" data-key="${esc(o.key)}">🖨 Struk</button>
           <button class="btn ghost sm" data-act="wa" data-key="${esc(o.key)}">💬 WA</button>
           <button class="btn ghost sm" data-act="edit" data-key="${esc(o.key)}" ${ada ? '' : 'disabled title="Baris lama tanpa ID Pesanan, ubah langsung di Sheets"'}>Ubah</button>
@@ -390,13 +405,38 @@ function render(){
   syncSel();
   $('noteLine').textContent = VIEW.length > MAX_SHOW ? `Hanya ${MAX_SHOW} pesanan terbaru yang ditampilkan. Persempit dengan filter tanggal atau pencarian.` : '';
 }
+function kurirSel(o, ada){
+  const tutup = !ada || o.status === 'Selesai' || o.status === 'Batal';
+  const ops = KURIR.filter(k => k.aktif || k.kode === o.kurir).map(k => `<option value="${esc(k.kode)}"${k.kode === o.kurir ? ' selected' : ''}>${esc(k.nama)}${k.aktif ? '' : ' (nonaktif)'}</option>`).join('')
+    + (o.kurir && !KURIR.some(k => k.kode === o.kurir) ? `<option value="${esc(o.kurir)}" selected>${esc(o.kurir)}</option>` : '');
+  if(!KURIR.length && !o.kurir) return '<small>Belum ada kurir</small>';
+  return `<select class="krsel" data-id="${esc(o.id)}" ${tutup ? 'disabled' : ''} aria-label="Kurir pengantar"><option value="">— belum ada —</option>${ops}</select>${o.lat != null ? '<small>📍 titik rumah tersedia</small>' : ''}`;
+}
+async function lihatFoto(o){
+  $('fotoBody').innerHTML = '<p class="note">Memuat foto…</p>'; $('fotoOv').classList.add('open');
+  const img = [];
+  for(let i = 0; i < o.foto; i++){
+    try { const d = await Admin.get({ action:'fotoBukti', id:o.id, i }); img.push(`<img alt="Foto bukti ${i + 1}" src="data:${esc(d.mime)};base64,${esc(d.b64)}">`); }
+    catch(e){ if(e.auth) return; img.push(`<p class="errmsg">${esc(e.message)}</p>`); }
+  }
+  $('fotoBody').innerHTML = img.join('');
+}
+$('fotoTutup').addEventListener('click', () => { $('fotoOv').classList.remove('open'); $('fotoBody').innerHTML = ''; });
 const byKey = k => ORDERS.find(o => o.key === k);
 $('tblOrders').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if(!b) return;
   const o = byKey(b.dataset.key); if(!o) return;
-  if(b.dataset.act === 'print') cetakStruk([o]); else if(b.dataset.act === 'wa') openWa(o); else if(b.dataset.act === 'edit') openForm(o); else openDelete(o);
+  if(b.dataset.act === 'print') cetakStruk([o]); else if(b.dataset.act === 'wa') openWa(o); else if(b.dataset.act === 'edit') openForm(o); else if(b.dataset.act === 'foto') lihatFoto(o); else openDelete(o);
 });
 $('tblOrders').addEventListener('change', async e => {
+  const kr = e.target.closest('.krsel');
+  if(kr){
+    const o = ORDERS.find(x => x.id === kr.dataset.id); if(!o) return;
+    const lamaK = o.kurir; kr.disabled = true;
+    try { await Admin.post({ action:'tugaskanKurir', id:o.id, kurir:kr.value }); o.kurir = kr.value; toast(kr.value ? 'Kurir ditugaskan ✔' : 'Kurir dilepas'); }
+    catch(err){ if(!err.auth){ o.kurir = lamaK; toast(err.message); } }
+    render(); return;
+  }
   const ei = e.target.closest('.estin');
   if(ei){
     const o = ORDERS.find(x => x.id === ei.dataset.id); if(!o) return;
@@ -691,7 +731,7 @@ $('delYes').addEventListener('click', async () => {
 });
 document.addEventListener('keydown', e => {
   if(e.key !== 'Escape') return;
-  if($('waOv').classList.contains('open')) closeWa(); else if($('delOv').classList.contains('open')) closeDelete(); else if($('formOv').classList.contains('open')) closeForm();
+  if($('fotoOv').classList.contains('open')) $('fotoTutup').click(); else if($('waOv').classList.contains('open')) closeWa(); else if($('delOv').classList.contains('open')) closeDelete(); else if($('formOv').classList.contains('open')) closeForm();
 });
 
 /* ---------- Mulai ---------- */
