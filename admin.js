@@ -27,7 +27,7 @@
    ===================================================================== */
 (function () {
   'use strict';
-  var API_URL = 'https://script.google.com/macros/s/AKfycbyHnO6SbQh69JJ4KxIffpnw00Cz-3Y50m4OJUhLoMkzDey4ilotZrwGE__bw1aafCMw/exec';
+  var API_URL = 'https://script.google.com/macros/s/AKfycbyNToz70EzHi0gsPNV5AnThsSYsfzpudXq_aQqUj-4_d64DvxVqNTN5vx9zBzGTi4ls/exec';
   var KEY = 'kdmp_admin_token';
   var K_ACT = 'kdmp_admin_act';     // waktu aktivitas terakhir pengguna
   var K_BEAT = 'kdmp_admin_beat';   // waktu terakhir halaman admin masih terbuka
@@ -49,9 +49,11 @@
     clear(); sput(K_EXP, '1');
     toDashboard(true);
   }
+  // Kurir bekerja di lapangan (layar sering tidak disentuh), jadi batas menganggurnya lebih panjang.
+  function idleMs() { return role().peran === 'kurir' ? 4 * 60 * 60 * 1000 : IDLE_MS; }
   function token() {
     var t = rawToken();
-    if (t && Date.now() - num(K_ACT) > IDLE_MS) { expire(); return ''; }
+    if (t && Date.now() - num(K_ACT) > idleMs()) { expire(); return ''; }
     return t;
   }
   function setToken(t) {
@@ -72,7 +74,7 @@
   function tick() {
     if (!rawToken()) return;
     var n = Date.now();
-    if (n - num(K_ACT) > IDLE_MS) { expire(); return; }
+    if (n - num(K_ACT) > idleMs()) { expire(); return; }
     sput(K_BEAT, n);
   }
   function startTracking() {
@@ -90,7 +92,7 @@
   (function init() {
     if (!rawToken()) return;
     var n = Date.now();
-    if (n - num(K_ACT) > IDLE_MS || n - num(K_BEAT) > GRACE_MS) { clear(); sput(K_EXP, '1'); return; }
+    if (n - num(K_ACT) > idleMs() || n - num(K_BEAT) > (role().peran === 'kurir' ? 30 * 60 * 1000 : GRACE_MS)) { clear(); sput(K_EXP, '1'); return; }
     sput(K_ACT, n); sput(K_BEAT, n);
     startTracking();
   })();
@@ -108,14 +110,31 @@
     toDashboard(true);
     return false;
   }
-  function logout() { clear(); location.replace('dashboard.html'); }
-  function simpanPeran(d) { setRole({ peran: d.peran, kode: d.kode, nama: d.nama, bolehHapus: d.bolehHapus, izin: d.izin || [] }); }
+  // Keluar: sesi di server ikut dihapus (bukan hanya dilupakan browser)
+  function keluarServer() {
+    var tk = rawToken();
+    if (tk && /^s_[0-9a-f]{40}$/.test(tk)) { try { fetch(API_URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'keluar', token: tk }) }).catch(function () {}); } catch (e) {} }
+  }
+  function logout() { keluarServer(); clear(); location.replace('dashboard.html'); }
+  // Halaman kurir: hanya untuk akun kurir. Peran diperiksa ulang ke server.
+  function guardKurir() {
+    if (!guard()) return false;
+    var r = role();
+    if (r.peran && r.peran !== 'kurir') { location.replace('dashboard.html'); return false; }
+    get({ action: 'cek' }, { stay: true }).then(function (d) {
+      simpanPeran(d);
+      if (d.peran !== 'kurir') location.replace('dashboard.html');
+    }).catch(function (e) { if (e && e.auth) toDashboard(true); });
+    return true;
+  }
+  function simpanPeran(d) { setRole({ peran: d.peran, kode: d.kode, nama: d.nama, bolehHapus: d.bolehHapus, izin: d.izin || [], sandiLemah: d.sandiLemah === true }); }
   // Peran DIPERIKSA ULANG ke server (bukan hanya percaya data di browser), jadi sesi yang diakali tetap terpental.
   // guardIzin('foto'|'data'|'pengaturan'|'pesanan'|'target'): owner selalu boleh; admin pembantu bila punya izin itu; agen hanya 'pesanan' (dan 'target' bila diberi izin melihat target).
   // guardOwner(): khusus admin utama.
   function guardIzin(izin) {
     if (!guard()) return false;
     var r = role();
+    if (r.peran === 'kurir') { location.replace('kurir.html'); return false; }
     if (r.peran === 'agen' && izin !== 'pesanan' && !(izin === 'target' && (r.izin || []).indexOf('target') !== -1)) { location.replace('dashboard.html'); return false; }
     if (r.peran === 'admin' && izin && (r.izin || []).indexOf(izin) === -1) { location.replace('dashboard.html'); return false; }
     get({ action: 'cek' }, { stay: true }).then(function (d) {
@@ -165,12 +184,14 @@
   }
 
   function get(params, opt) {
-    var p = new URLSearchParams(params || {});
-    p.set('token', token());
+    // Pembacaan admin dikirim lewat POST (kata sandi di badan permintaan, bukan di alamat URL yang bisa tersimpan di riwayat/log)
+    var tk = token();
     // Permintaan baca diberi batas waktu agar layar tidak menggantung selamanya bila server lambat (aman diulang)
     var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
     var t = ctl ? setTimeout(function () { ctl.abort(); }, 40000) : null;
-    return fetch(API_URL + '?' + p.toString(), ctl ? { signal: ctl.signal } : undefined)
+    var init = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'baca', token: tk, params: params || {} }) };
+    if (ctl) init.signal = ctl.signal;
+    return fetch(API_URL, init)
       .then(parse)
       .then(function (d) { if (t) clearTimeout(t); return handle(d, opt); }, function (e) {
         if (t) clearTimeout(t);
@@ -184,5 +205,6 @@
       .then(parse).then(function (d) { return handle(d, opt); });
   }
 
-  window.Admin = { API_URL: API_URL, token: token, setToken: setToken, clear: clear, guard: guard, guardOwner: guardOwner, guardIzin: guardIzin, simpanPeran: simpanPeran, logout: logout, get: get, post: post, consumeExpired: consumeExpired, role: role, setRole: setRole };
+  function hidup() { if (rawToken()) { var n = Date.now(); sput(K_ACT, n); sput(K_BEAT, n); } }   // dipanggil halaman kurir tiap kali berhasil mengirim posisi
+  window.Admin = { keluarServer: keluarServer, hidup: hidup, API_URL: API_URL, token: token, setToken: setToken, clear: clear, guard: guard, guardOwner: guardOwner, guardIzin: guardIzin, guardKurir: guardKurir, simpanPeran: simpanPeran, logout: logout, get: get, post: post, consumeExpired: consumeExpired, role: role, setRole: setRole };
 })();
