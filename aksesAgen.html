@@ -87,7 +87,7 @@ td small{display:block;color:var(--ink-soft);font-size:.76rem}
 </header>
 
 <main class="wrap app">
-  <p class="lead"><b>Agen</b>: hanya melihat dan mengelola <b>pesanannya sendiri</b>. <b>Admin pembantu</b>: orang yang membantu Anda, izinnya dipilih per fitur (foto, data, pengaturan, pesanan). Semua masuk lewat sandi masing-masing dari perangkat mana pun; halaman Akses ini dan Google Sheets tetap khusus admin utama.</p>
+  <p class="lead"><b>Agen</b>: hanya melihat dan mengelola <b>pesanannya sendiri</b>. <b>Admin pembantu</b>: orang yang membantu Anda, izinnya dipilih per fitur (foto, data, pengaturan, pesanan). <b>Kurir</b>: hanya melihat pesanan yang ditugaskan kepadanya, membagikan posisinya ke peta, dan menandai Dikirim/Selesai. Semua masuk lewat sandi masing-masing dari perangkat mana pun; halaman Akses ini dan Google Sheets tetap khusus admin utama.</p>
   <p class="status-line" id="statusLine"></p>
   <h2 style="font-size:1rem;margin:1rem 0 .4rem">Agen</h2>
   <div class="tbl-wrap" id="tbl"></div>
@@ -96,6 +96,11 @@ td small{display:block;color:var(--ink-soft);font-size:.76rem}
     <button class="btn sm" id="addAdm" type="button">+ Tambah admin pembantu</button>
   </div>
   <div class="tbl-wrap" id="tblAdm"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:1.4rem 0 .4rem;gap:8px;flex-wrap:wrap">
+    <h2 style="font-size:1rem;margin:0">Kurir</h2>
+    <button class="btn sm" id="addKur" type="button">+ Tambah kurir</button>
+  </div>
+  <div class="tbl-wrap" id="tblKur"></div>
 </main>
 
 <div class="ov" id="ov">
@@ -124,7 +129,7 @@ td small{display:block;color:var(--ink-soft);font-size:.76rem}
       <div class="field" style="margin-top:.9rem">
         <label for="fSandi" id="lSandi">Sandi agen</label>
         <div class="row">
-          <input type="text" id="fSandi" autocomplete="off" spellcheck="false" placeholder="minimal 6 karakter">
+          <input type="text" id="fSandi" autocomplete="off" spellcheck="false" placeholder="minimal 8 karakter">
           <button class="btn ghost sm" id="randBtn" type="button">🎲 Acak</button>
         </div>
       </div>
@@ -159,7 +164,7 @@ td small{display:block;color:var(--ink-soft);font-size:.76rem}
 
 <script src="admin.js"></script>
 <script>
-let AGEN = [], ADM = [];
+let AGEN = [], ADM = [], KUR = [];
 let cur = null;      // agen yang sedang diatur
 let hasil = null;    // { nama, wa, sandi } setelah menyimpan sandi baru
 
@@ -174,6 +179,7 @@ async function muat(){
     const d = await Admin.get({ action:'akses' });
     AGEN = (d.agen || []).map(a => Object.assign({ jenis:'agen' }, a));
     ADM = (d.admin || []).map(a => Object.assign({ jenis:'admin' }, a));
+    KUR = (d.kurir || []).map(a => Object.assign({ jenis:'kurir' }, a));
     $('statusLine').textContent = AGEN.length ? '' : 'Belum ada agen di sheet Agen.';
     render();
   } catch(e){
@@ -186,8 +192,13 @@ function badge(a){
   if(!a.adaSandi) return '<span class="badge none">Belum diatur</span>';
   return a.aktif ? '<span class="badge on">Boleh masuk</span>' : '<span class="badge off">Nonaktif</span>';
 }
+function renderKur(){
+  if(!KUR.length){ $('tblKur').innerHTML = '<div class="empty">Belum ada kurir. Klik “+ Tambah kurir”.</div>'; return; }
+  $('tblKur').innerHTML = `<table><thead><tr><th>Kurir</th><th>Akses</th><th></th></tr></thead><tbody>` +
+    KUR.map(a => `<tr><td>${esc(a.nama)}<small>kode: ${esc(a.kode)}</small></td><td>${badge(a)}</td><td><button class="btn ghost sm" data-kode="${esc(a.kode)}">Atur</button></td></tr>`).join('') + '</tbody></table>';
+}
 function render(){
-  renderAdm();
+  renderAdm(); renderKur();
   if(!AGEN.length){ $('tbl').innerHTML = '<div class="empty">Belum ada agen.</div>'; return; }
   $('tbl').innerHTML = `<table><thead><tr><th>Agen</th><th>Akses dashboard</th><th>Hapus pesanan</th><th></th></tr></thead><tbody>` +
     AGEN.map(a => `<tr>
@@ -208,28 +219,30 @@ function renderAdm(){
 }
 function klikAtur(e){
   const b = e.target.closest('[data-kode]'); if(!b) return;
-  openDlg(AGEN.concat(ADM).find(a => a.kode === b.dataset.kode));
+  openDlg(AGEN.concat(ADM, KUR).find(a => a.kode === b.dataset.kode));
 }
 $('tbl').addEventListener('click', klikAtur);
 $('tblAdm').addEventListener('click', klikAtur);
+$('tblKur').addEventListener('click', klikAtur);
+$('addKur').addEventListener('click', () => openDlg({ jenis:'kurir', kode:'', nama:'', adaSandi:false, aktif:true, baru:true }));
 $('addAdm').addEventListener('click', () => openDlg({ jenis:'admin', kode:'', nama:'', izin:['foto'], adaSandi:false, aktif:true, baru:true }));
 
 function openDlg(a){
   cur = a; hasil = null;
-  const adm = a.jenis === 'admin';
-  $('dTitle').textContent = adm ? (a.baru ? 'Admin pembantu baru' : 'Admin: ' + a.nama) : 'Akses: ' + a.nama;
-  $('boxNama').hidden = !adm; $('boxIzin').hidden = !adm; $('rowHapus').hidden = adm; $('rowTarget').hidden = adm;
+  const adm = a.jenis === 'admin', kur = a.jenis === 'kurir', bernama = adm || kur;
+  $('dTitle').textContent = kur ? (a.baru ? 'Kurir baru' : 'Kurir: ' + a.nama) : adm ? (a.baru ? 'Admin pembantu baru' : 'Admin: ' + a.nama) : 'Akses: ' + a.nama;
+  $('boxNama').hidden = !bernama; $('boxIzin').hidden = !adm; $('rowHapus').hidden = bernama; $('rowTarget').hidden = bernama;
   $('fNama').value = a.nama || '';
   document.querySelectorAll('[data-izin]').forEach(c => { c.checked = (a.izin || []).indexOf(c.dataset.izin) !== -1; });
   $('cAktif').checked = a.aktif; $('cHapus').checked = !!a.bolehHapus; $('cTarget').checked = !!a.lihatTarget;
   $('fSandi').value = '';
-  $('lSandi').textContent = a.adaSandi ? 'Ganti sandi (kosongkan bila tidak diubah)' : (adm ? 'Sandi admin' : 'Sandi agen');
+  $('lSandi').textContent = a.adaSandi ? 'Ganti sandi (kosongkan bila tidak diubah)' : (kur ? 'Sandi kurir' : adm ? 'Sandi admin' : 'Sandi agen');
   $('cabutBtn').hidden = !a.adaSandi;
   $('dErr').textContent = '';
   $('dSave').disabled = false; $('dSave').textContent = 'Simpan';
   $('formView').hidden = false; $('doneView').hidden = true;
   $('ov').classList.add('open');
-  setTimeout(() => (adm && a.baru ? $('fNama') : $('fSandi')).focus(), 50);
+  setTimeout(() => (bernama && a.baru ? $('fNama') : $('fSandi')).focus(), 50);
 }
 function closeDlg(){ $('ov').classList.remove('open'); cur = null; hasil = null; $('fSandi').value = ''; $('rPw').textContent = ''; }
 $('dCancel').addEventListener('click', closeDlg);
@@ -247,20 +260,21 @@ $('dSave').addEventListener('click', async () => {
   if(!cur) return;
   const sandi = $('fSandi').value.trim();
   const aktif = $('cAktif').checked;
-  const adm = cur.jenis === 'admin';
+  const adm = cur.jenis === 'admin', kur = cur.jenis === 'kurir';
   const izin = Array.from(document.querySelectorAll('[data-izin]')).filter(c => c.checked).map(c => c.dataset.izin);
   const nama = $('fNama').value.trim();
-  if(adm && !nama) return ($('dErr').textContent = 'Isi nama admin.');
+  if((adm || kur) && !nama) return ($('dErr').textContent = kur ? 'Isi nama kurir.' : 'Isi nama admin.');
   if(adm && aktif && !izin.length) return ($('dErr').textContent = 'Pilih minimal satu izin fitur.');
-  if(adm && cur.baru && !sandi) return ($('dErr').textContent = 'Isi sandi (atau klik 🎲 Acak).');
-  if(sandi && sandi.length < 6) return ($('dErr').textContent = 'Sandi minimal 6 karakter.');
+  if((adm || kur) && cur.baru && !sandi) return ($('dErr').textContent = 'Isi sandi (atau klik 🎲 Acak).');
+  if(sandi && sandi.length < 8) return ($('dErr').textContent = 'Sandi minimal 8 karakter.');
   if(aktif && !cur.adaSandi && !sandi) return ($('dErr').textContent = 'Isi sandi dulu (atau klik 🎲 Acak) sebelum mengaktifkan akses.');
   $('dErr').textContent = ''; $('dSave').disabled = true; $('dSave').textContent = 'Menyimpan…';
   try {
-    if(adm) await Admin.post({ action:'simpanAdmin', kode:cur.kode, nama, sandi, aktif, izin });
+    if(kur) await Admin.post({ action:'simpanKurir', kode:cur.kode, nama, sandi, aktif });
+    else if(adm) await Admin.post({ action:'simpanAdmin', kode:cur.kode, nama, sandi, aktif, izin });
     else await Admin.post({ action:'simpanAkses', kode:cur.kode, sandi, aktif, bolehHapus:$('cHapus').checked, lihatTarget:$('cTarget').checked });
     if(sandi){
-      hasil = { nama:adm ? nama : cur.nama, wa:cur.wa, sandi, adm };
+      hasil = { nama:(adm || kur) ? nama : cur.nama, wa:cur.wa, sandi, adm, kur };
       $('rNama').textContent = hasil.nama; $('rPw').textContent = sandi;
       $('rWa').hidden = !cur.wa; // admin pembantu: tanpa nomor WA tersimpan, salin sandi lalu kirim manual
       $('formView').hidden = true; $('doneView').hidden = false;
@@ -296,7 +310,7 @@ $('rCopy').addEventListener('click', async () => {
 });
 $('rWa').addEventListener('click', () => {
   if(!hasil || !hasil.wa) return;
-  const url = new URL('dashboard.html', location.href).href;
+  const url = new URL(hasil.kur ? 'kurir.html' : 'dashboard.html', location.href).href;
   const teks = `Halo ${hasil.nama}, berikut akses dashboard Anda:\n${url}\nSandi: ${hasil.sandi}\n\nMohon jangan dibagikan ke orang lain. Terima kasih 🙏`;
   const w = window.open('https://wa.me/' + hasil.wa + '?text=' + encodeURIComponent(teks), '_blank', 'noopener');
   if(!w) location.href = 'https://wa.me/' + hasil.wa + '?text=' + encodeURIComponent(teks);
