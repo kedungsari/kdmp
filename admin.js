@@ -27,7 +27,7 @@
    ===================================================================== */
 (function () {
   'use strict';
-  var API_URL = 'https://script.google.com/macros/s/AKfycbyWgTHYpxHBdFfV_Q4gI2FUTAecNBLCtA1_PeyFKvv2QFc0GNj8TPAtyki92Sk98Ka5/exec';
+  var API_URL = 'https://script.google.com/macros/s/AKfycbz65v3UD2wCqF22Ur8tRshR89Gil3Oue9hUZFxjM4toW06h3oM17xrD_Cx--oXMJ2Xb/exec';
   var KEY = 'kdmp_admin_token';
   var K_ACT = 'kdmp_admin_act';     // waktu aktivitas terakhir pengguna
   var K_BEAT = 'kdmp_admin_beat';   // waktu terakhir halaman admin masih terbuka
