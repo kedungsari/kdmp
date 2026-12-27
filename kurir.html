@@ -100,8 +100,9 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--ink);line-hei
     <h3 id="selTitle">Selesai diantar</h3>
     <p id="selInfo" style="font-size:.9rem"></p>
     <div class="field" style="margin-top:.6rem">
-      <label for="fotoIn" style="font-size:.8rem;font-weight:600;color:var(--ink-soft)">Foto bukti (opsional, maksimal 2)</label>
-      <input type="file" id="fotoIn" accept="image/*" capture="environment" style="display:block;margin-top:.3rem;font-size:.88rem">
+      <span style="font-size:.8rem;font-weight:600;color:var(--ink-soft)">Foto bukti (opsional, maksimal 2)</span>
+      <label for="fotoIn" class="btn ghost" id="fotoBtn" style="display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.35rem;cursor:pointer">📷 <span id="fotoTeks">Ambil foto</span></label>
+      <input type="file" id="fotoIn" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none">
     </div>
     <div class="thumbs" id="thumbs"></div>
     <p class="hint">Foto otomatis dikecilkan (±200 KB) dan hanya bisa dilihat admin/agen. Jangan memotret wajah pembeli bila tidak perlu.</p>
@@ -253,6 +254,8 @@ function bukaSelesai(o){
 function renderThumbs(){
   $('thumbs').innerHTML = fotos.map((f, i) => `<div class="thumb"><img alt="Foto ${i + 1}" src="data:image/jpeg;base64,${f.b64}"><span>${Math.round(f.b64.length * 0.75 / 1024)} KB</span><button type="button" data-hapus="${i}" aria-label="Hapus foto">×</button></div>`).join('');
   $('fotoIn').disabled = fotos.length >= 2;
+  $('fotoTeks').textContent = fotos.length >= 2 ? 'Foto sudah 2 (maksimal)' : fotos.length ? 'Tambah foto (' + fotos.length + '/2)' : 'Ambil foto';
+  $('fotoBtn').style.opacity = fotos.length >= 2 ? '.5' : '1'; $('fotoBtn').style.pointerEvents = fotos.length >= 2 ? 'none' : '';
 }
 $('thumbs').addEventListener('click', e => { const b = e.target.closest('[data-hapus]'); if(!b) return; fotos.splice(+b.dataset.hapus, 1); renderThumbs(); });
 // Kompres ke <= ~200 KB (JPEG)
