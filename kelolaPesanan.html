@@ -564,9 +564,7 @@ function kirimWa(){
   if(!waTarget) return;
   const no = noWa($('waNo').value);
   if(!no){ $('waErr').textContent = 'Nomor WhatsApp belum valid. Contoh: 081234567890'; $('waNo').focus(); return; }
-  const url = 'https://wa.me/' + no + '?text=' + encodeURIComponent(strukTeks(waTarget));
-  const w = window.open(url, '_blank', 'noopener');
-  if(!w) location.href = url;
+  Admin.bukaWA(no, strukTeks(waTarget));
   closeWa();
 }
 $('waGo').addEventListener('click', kirimWa);
