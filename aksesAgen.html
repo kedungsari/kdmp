@@ -312,8 +312,7 @@ $('rWa').addEventListener('click', () => {
   if(!hasil || !hasil.wa) return;
   const url = new URL(hasil.kur ? 'kurir.html' : 'dashboard.html', location.href).href;
   const teks = `Halo ${hasil.nama}, berikut akses dashboard Anda:\n${url}\nSandi: ${hasil.sandi}\n\nMohon jangan dibagikan ke orang lain. Terima kasih 🙏`;
-  const w = window.open('https://wa.me/' + hasil.wa + '?text=' + encodeURIComponent(teks), '_blank', 'noopener');
-  if(!w) location.href = 'https://wa.me/' + hasil.wa + '?text=' + encodeURIComponent(teks);
+  Admin.bukaWA(hasil.wa, teks);
 });
 
 $('logoutBtn').addEventListener('click', () => Admin.logout());
