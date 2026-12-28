@@ -115,6 +115,16 @@
     var tk = rawToken();
     if (tk && /^s_[0-9a-f]{40}$/.test(tk)) { try { fetch(API_URL, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'keluar', token: tk }) }).catch(function () {}); } catch (e) {} }
   }
+  // Buka WhatsApp. Di HP langsung ke aplikasi (tanpa halaman perantara api.whatsapp.com); halaman web hanya cadangan.
+  function bukaWA(no, teks) {
+    teks = teks || '';
+    var web = 'https://wa.me/' + no + (teks ? '?text=' + encodeURIComponent(teks) : '');
+    if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) { var w = window.open(web, '_blank', 'noopener'); if (!w) location.href = web; return; }
+    var pergi = false, h = function () { if (document.hidden) pergi = true; };
+    document.addEventListener('visibilitychange', h);
+    location.href = 'whatsapp://send?phone=' + no + '&text=' + encodeURIComponent(teks);
+    setTimeout(function () { document.removeEventListener('visibilitychange', h); if (!pergi && !document.hidden) location.href = web; }, 2500);
+  }
   function logout() { keluarServer(); clear(); location.replace('dashboard.html'); }
   // Halaman kurir: hanya untuk akun kurir. Peran diperiksa ulang ke server.
   function guardKurir() {
@@ -206,5 +216,5 @@
   }
 
   function hidup() { if (rawToken()) { var n = Date.now(); sput(K_ACT, n); sput(K_BEAT, n); } }   // dipanggil halaman kurir tiap kali berhasil mengirim posisi
-  window.Admin = { keluarServer: keluarServer, hidup: hidup, API_URL: API_URL, token: token, setToken: setToken, clear: clear, guard: guard, guardOwner: guardOwner, guardIzin: guardIzin, guardKurir: guardKurir, simpanPeran: simpanPeran, logout: logout, get: get, post: post, consumeExpired: consumeExpired, role: role, setRole: setRole };
+  window.Admin = { bukaWA: bukaWA, keluarServer: keluarServer, hidup: hidup, API_URL: API_URL, token: token, setToken: setToken, clear: clear, guard: guard, guardOwner: guardOwner, guardIzin: guardIzin, guardKurir: guardKurir, simpanPeran: simpanPeran, logout: logout, get: get, post: post, consumeExpired: consumeExpired, role: role, setRole: setRole };
 })();
