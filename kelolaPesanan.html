@@ -18,7 +18,7 @@
 }
 *{margin:0;padding:0;box-sizing:border-box}
 body{font-family:var(--font-body);background:var(--bg);color:var(--ink);line-height:1.5}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
@@ -66,15 +66,15 @@ body{font-family:var(--font-body);background:var(--bg);color:var(--ink);line-hei
 .stat strong{display:block;font-family:var(--font-display);font-size:1.5rem;color:var(--teal-dark);margin-top:.15rem}
 .status-line{font-size:.85rem;color:var(--ink-soft);margin-bottom:.7rem}
 
-.tbl-wrap{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow);overflow-x:auto}
+.tbl-wrap{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow);overflow:auto;max-height:calc(100vh - 150px);min-height:260px}
 table{width:100%;border-collapse:collapse;font-size:.86rem}
-th{text-align:left;background:#EEF3EA;color:var(--teal-dark);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;padding:.7rem .8rem;white-space:nowrap}
+th{position:sticky;top:0;z-index:2;text-align:left;background:#EEF3EA;color:var(--teal-dark);font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;padding:.7rem .8rem;white-space:nowrap}
 td{padding:.6rem .8rem;border-top:1px solid var(--line);vertical-align:top}
 td.num,th.num{text-align:right;white-space:nowrap}
 td small{display:block;color:var(--ink-soft);font-size:.74rem}
 tr.batal td{opacity:.55}
 tr.batal td.keep{opacity:1}
-.acts{display:flex;gap:.4rem;white-space:nowrap}
+.acts{display:flex;flex-wrap:wrap;gap:.4rem;max-width:190px}
 .estl{display:block;margin-top:6px;font-size:.7rem;font-weight:700;color:var(--ink-soft)}
 .estin{display:block;margin-top:2px;padding:4px 6px;border-radius:8px;border:1.5px solid var(--line);font:inherit;font-size:.78rem;background:#fff;max-width:185px}
 .krsel,.stsel{padding:5px 8px;border-radius:8px;border:1.5px solid var(--line);font:inherit;font-size:.8rem;font-weight:600;background:#fff;cursor:pointer}
