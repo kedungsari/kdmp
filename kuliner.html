@@ -489,6 +489,15 @@ function resolveAgent(){
   else { try { code = sessionStorage.getItem(AGENT_KEY) || ''; } catch(e){} }
   AGENT = agents.find(a => a.kode === code) || agents[0];
 }
+/* Buka WhatsApp. Di HP: langsung ke aplikasi (tanpa halaman perantara api.whatsapp.com), halaman web hanya jadi cadangan bila aplikasi tidak terbuka. */
+function bukaWA(no, teks){
+  const web = 'https://wa.me/' + no + '?text=' + encodeURIComponent(teks);
+  if(!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)){ const w = window.open(web, '_blank', 'noopener'); if(!w) location.href = web; return; }
+  let pergi = false; const h = () => { if(document.hidden) pergi = true; };
+  document.addEventListener('visibilitychange', h);
+  location.href = 'whatsapp://send?phone=' + no + '&text=' + encodeURIComponent(teks);
+  setTimeout(() => { document.removeEventListener('visibilitychange', h); if(!pergi && !document.hidden) location.href = web; }, 2500);
+}
 const waLink = text => 'https://wa.me/' + AGENT.wa + '?text=' + encodeURIComponent(text);
 
 /* ===== Tampilan warung ===== */
@@ -804,8 +813,7 @@ $('checkoutBtn').addEventListener('click', async () => {
   msg += `\n\nCek Status Pesanan Anda di "Lacak": ${linkLacak}`;
   logOrder(items2, buyer, m2, idPes);
   simpanPesananku(idPes, buyer.hp);
-  const w = window.open(waLink(msg), '_blank', 'noopener');
-  if(!w) location.href = waLink(msg);
+  bukaWA(AGENT.wa, msg);
   cart = { mitra:'', items:{} }; saveCart(); closeCart();
   $('cCancel').textContent = 'Tutup';
   askConfirm('Pesanan terkirim ✔', 'No. pesanan Anda: ' + idPes + '. Simpan nomor ini. Status dan estimasi sampai bisa dicek lewat tombol Lacak.', 'Lacak pesanan').then(y => {
