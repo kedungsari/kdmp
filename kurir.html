@@ -202,7 +202,7 @@ function kartu(o){
     <ul class="items">${o.items.map(i => `<li>${esc(i.nama)} × ${esc(i.qty)} ${esc(i.satuan)}</li>`).join('')}</ul>
     <div class="bayar"><span>Tagih tunai${o.ongkir ? ' (termasuk ongkir ' + esc(rp(o.ongkir)) + ')' : ''}</span><b>${esc(rp(o.bayar))}</b></div>
     <div class="acts" style="margin-top:.2rem">
-      ${tel ? `<a class="btn ghost sm" href="tel:${esc(tel)}">📞 Telepon</a>` : ''}${wa ? `<a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/${esc(wa)}">💬 WhatsApp</a>` : ''}
+      ${tel ? `<a class="btn ghost sm" href="tel:${esc(tel)}">📞 Telepon</a>` : ''}${wa ? `<a class="btn ghost sm" href="https://wa.me/${esc(wa)}" onclick="Admin.bukaWA('${esc(wa)}');return false">💬 WhatsApp</a>` : ''}
       ${o.status === 'Selesai' ? `<span class="chip Selesai">Selesai ${esc(fmtJam(o.statusDiubah))}${o.foto ? ' · ' + o.foto + ' foto' : ''}</span>` : ''}
     </div>
     <div class="acts">${aksi.join('')}</div>
